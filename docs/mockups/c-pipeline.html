@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup C · Pipeline · Accountable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="c.css">
+<script src="shared.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <main class="main">
+    <div class="head">
+      <h1>Pipeline</h1>
+      <div class="totals" id="totals" style="margin-left:24px"></div>
+      <div class="right">
+        <div class="search" id="search"></div>
+        <button class="btn" id="add"></button>
+      </div>
+    </div>
+    <div class="hint">Drag a card to another stage, or higher or lower in its own. With the keyboard: <span class="kbd">Space</span> to pick up, <span class="kbd">← → ↑ ↓</span> to move, <span class="kbd">Space</span> to drop.</div>
+    <section class="board" id="board"></section>
+  </main>
+</div>
+<script src="c.js"></script>
+<script>
+  renderRail('pipeline');
+  document.getElementById('search').innerHTML = icon('search', 15) + ' Search deals';
+  document.getElementById('add').innerHTML = icon('plus', 15) + ' Add deal';
+  document.getElementById('totals').innerHTML = `
+    <div><span>Open deals</span><b>${TOTALS.openCount}</b></div>
+    <div><span>Open value</span><b>${fmtMoney(TOTALS.openValue)}</b></div>
+    <div><span>Expected revenue</span><b>${fmtMoney(TOTALS.expected)}</b></div>`;
+
+  // Frozen mid-drag: "Store footfall analytics" picked up from Qualified, over Proposal.
+  const dragged = DEALS.find((d) => d.name === 'Store footfall analytics');
+  const card = (d, cls = '') => `<article class="card ${cls}">
+      <div class="nm">${esc(d.name)}</div><div class="v">${fmtShort(d.value)}</div>
+      <div class="o">${esc(d.org)}</div><div class="p">${d.prob}%</div>
+      <div class="f"><span class="avatar">${initials(d.contact)}</span>${esc(d.contact)}
+        ${isLate(d) ? `<span class="dt late">${icon('alert', 12)} Late · ${fmtDate(d.close)}</span>` : `<span class="dt">${fmtDate(d.close)}</span>`}</div>
+    </article>`;
+
+  const open = OPEN_STAGES.map((id) => {
+    const s = STAGE[id], all = byStage(id), v = sum(all, (d) => d.value);
+    let cards = all.filter((d) => d !== dragged).map((d) => card(d));
+    if (id === 'proposal') cards.splice(1, 0, card(dragged, 'lift') + '<div class="ghost">Drop here: moves to Proposal, 50%</div>');
+    return `<div class="col">
+      <div class="ch"><div class="top"><i style="background:${s.color}"></i>${s.name}<span>${all.length}</span></div>
+        <div class="share"><b style="width:${(v / TOTALS.openValue) * 100}%;background:${s.color}"></b></div>
+        <div class="figs"><span>${fmtShort(v)}</span><span><em>expected</em> ${fmtShort(sum(all, expected))}</span></div></div>
+      ${cards.join('')}
+      <div class="add">${icon('plus', 14)} Add deal</div>
+    </div>`;
+  }).join('');
+  const closed = ['won', 'lost'].map((id) => {
+    const s = STAGE[id], all = byStage(id);
+    return `<div class="closed" title="Open the ${s.name} column"><i style="background:${s.color}"></i><span class="cnt">${all.length}</span>
+      <div class="vert">${s.name}<em>${fmtShort(sum(all, (d) => d.value))}</em></div></div>`;
+  }).join('');
+  document.getElementById('board').innerHTML = open + closed;
+</script>
+</body>
+</html>

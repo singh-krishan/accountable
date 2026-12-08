@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup A · Dashboard · Accountable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="a.css">
+<script src="shared.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main">
+    <header class="page-head">
+      <div>
+        <p class="greeting">Good morning</p>
+        <h1>Dashboard</h1>
+      </div>
+      <div class="head-meta mono">Monday 7 December 2026</div>
+    </header>
+
+    <section class="kpis" id="kpis"></section>
+
+    <section class="row two-one">
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Revenue won</h2><p class="sub">By month, last 12 months, USD</p></div>
+          <div class="panel-figure mono" id="rev-total"></div>
+        </div>
+        <div id="line"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Deals won and lost</h2><p class="sub">By month, last 12 months</p></div>
+        </div>
+        <div class="legend"><span><i style="background:var(--sea)"></i>Won</span><span><i style="background:var(--mist)"></i>Lost</span></div>
+        <div id="bars"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div><h2>Sales funnel</h2><p class="sub">Value of deals that reached each stage, last 12 months, USD</p></div>
+        <div class="panel-figure mono" id="conv"></div>
+      </div>
+      <div class="funnel" id="funnel"></div>
+    </section>
+
+    <section class="row half">
+      <div class="panel">
+        <div class="panel-head"><div><h2>Follow-ups</h2><p class="sub" id="fu-sub"></p></div></div>
+        <ul class="list" id="followups"></ul>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h2>Recent activity</h2><p class="sub">Latest across all contacts and deals</p></div></div>
+        <ul class="list" id="recent"></ul>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="a.js"></script>
+<script>
+  renderSidebar('dashboard');
+
+  const tiles = [
+    { label: 'Open pipeline', value: fmtMoney(TOTALS.openValue), note: `${TOTALS.openCount} open deals · ${TOTALS.lateCount} late`, accent: 'var(--cerulean)' },
+    { label: 'Expected revenue', value: fmtMoney(TOTALS.expected), note: 'Value × probability of close', accent: 'var(--marigold)' },
+    { label: 'Revenue won', value: fmtMoney(TOTALS.wonValue), note: 'Last 12 months', accent: 'var(--sea)' },
+    { label: 'Deals won', value: TOTALS.wonCount, note: `${TOTALS.winRate}% win rate · ${TOTALS.lostCount} lost`, accent: 'var(--coral)' },
+  ];
+  document.getElementById('kpis').innerHTML = tiles.map((t) => `
+    <div class="panel kpi">
+      <div class="kpi-label"><i style="background:${t.accent}"></i>${t.label}</div>
+      <div class="kpi-value mono">${t.value}</div>
+      <div class="kpi-note">${t.note}</div>
+    </div>`).join('');
+
+  document.getElementById('rev-total').textContent = fmtMoney(TOTALS.wonValue);
+  document.getElementById('line').innerHTML = lineChart({ w: 760, h: 270, values: MONTHLY.map((m) => m.revenue), labels: MONTHLY.map((m) => m.label), color: '#06D6A0', label: 'Revenue won by month' });
+  document.getElementById('bars').innerHTML = groupedBars({ w: 360, h: 236, labels: MONTHLY.map((m) => m.label), shortLabels: true, max: 3,
+    series: [{ name: 'Won', color: '#06D6A0', values: MONTHLY.map((m) => m.won) }, { name: 'Lost', color: '#CDD8DB', values: MONTHLY.map((m) => m.lost) }] });
+
+  const fmax = FUNNEL[0].value;
+  document.getElementById('conv').textContent = Math.round((FUNNEL[4].value / FUNNEL[0].value) * 100) + '% of value won';
+  document.getElementById('funnel').innerHTML = FUNNEL.map((f, i) => `
+    <div class="f-row">
+      <div class="f-name"><i style="background:${f.color}"></i>${f.name}</div>
+      <div class="f-track"><div class="f-bar" style="width:${(f.value / fmax) * 100}%;background:${f.color}"></div></div>
+      <div class="f-val mono">${fmtMoney(f.value)}</div>
+      <div class="f-count mono">${f.count} deals</div>
+      <div class="f-step mono">${i ? Math.round((f.value / FUNNEL[i - 1].value) * 100) + '%' : ''}</div>
+    </div>`).join('');
+
+  const overdue = FOLLOW_UPS.filter((f) => daysFrom(f.date) < 0);
+  document.getElementById('fu-sub').textContent = `${overdue.length} overdue · ${FOLLOW_UPS.length - overdue.length} in the next 14 days`;
+  document.getElementById('followups').innerHTML = FOLLOW_UPS.map((f) => {
+    const od = daysFrom(f.date) < 0;
+    return `<li class="item">
+      <span class="tick" role="checkbox" aria-checked="false" aria-label="Mark done"></span>
+      <div class="item-body"><div class="item-title">${esc(f.text)}</div><div class="item-meta">${icon(f.kind, 14)} ${esc(f.on)}</div></div>
+      ${od ? `<span class="pill alert">${icon('alert', 13)} Overdue</span>` : ''}
+      <span class="item-date mono ${od ? 'is-alert' : 'is-info'}">${fmtDate(f.date)}</span>
+    </li>`;
+  }).join('');
+
+  document.getElementById('recent').innerHTML = RECENT.map((r) => `
+    <li class="item">
+      <span class="act-icon ${r.kind}">${icon(r.kind === 'stage' ? 'stage' : r.kind, 15)}</span>
+      <div class="item-body">
+        <div class="item-title">${r.kind === 'stage' ? `${stageBadge(r.from)} <span class="arrow">→</span> ${stageBadge(r.to)}` : esc(r.text)}</div>
+        <div class="item-meta">${esc(r.on)}</div>
+      </div>
+      <span class="item-date mono muted">${relTime(r.when)}</span>
+    </li>`).join('');
+</script>
+</body>
+</html>
