@@ -33,7 +33,7 @@ Required fields, everything else optional: an organization needs a name; a conta
 
 ### Sample data
 
-Accountable comes with a small set of realistic sample data (about 6 organizations, 15 contacts, 12 deals and 30 activities), so every screen looks alive the first time it starts: organizations across several industries, contacts at every status, deals at every stage (including deals won and lost over the past months, deals expected to close in the months ahead and a few running late), and activities with some follow-ups due soon and some overdue.
+Accountable comes with a small set of realistic sample data (about 6 organizations, 15 contacts, 25 deals and 30 activities), so every screen looks alive the first time it starts: organizations across several industries, contacts at every status, deals at every stage (including deals won and lost over the past months, deals expected to close in the months ahead and a few running late), and activities with some follow-ups due soon and some overdue.
 
 ### Look and feel
 

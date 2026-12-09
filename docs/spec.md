@@ -102,6 +102,7 @@ Requirement IDs are used in tests and in `docs/STATUS.md`. "SC n" points to the 
 ### Pipeline (SC 4)
 
 - **P-1** The board has one column per stage, in stage order. A card shows the deal name, organization, value, close date, main contact's initials and the late marker.
+- **P-6** The Won and Lost columns show their latest 4 deals, by close date, with a "Show all N" link that expands the column in place. Their count, total value and expected revenue always cover every deal in the column, not only the ones shown. A card dropped into Won or Lost goes to the top, so it's among the ones shown.
 - **P-2** You can drag a card to any position in any column. It stays exactly where it's dropped, including after a refresh. You can use the mouse or the keyboard: focus a card, press space, use the arrow keys, then press space to drop.
 - **P-3** A drop updates the board straight away and saves in the background. If the save fails, the card goes back to where it was and an error message explains why.
 - **P-4** The board header shows the total value and expected revenue of all open deals. Each column header shows its deal count, total value and expected revenue. All of these change the moment a card moves.
@@ -295,6 +296,8 @@ Routes are `/`, `/organizations`, `/organizations/:id`, `/contacts`, `/contacts/
 
 ### 3.6 Visual design
 
+The chosen direction is mockup A (`docs/mockups/a-dashboard.png` and `a-pipeline.png`). Build the screens to match it.
+
 All of this follows the brand skill.
 
 **Tokens** (`styles/tokens.css`)
@@ -341,7 +344,7 @@ All of this follows the brand skill.
   - The board scrolls sideways if needed. The six columns are 280px wide, on a slightly darker strip of background.
   - Each column header has a stage color dot, the stage name, the count, and the total and expected revenue in mono. The board header shows the totals for all open deals.
   - Cards are white with a 12px radius and a 4px stage color dot. While dragging, a card lifts with a stronger shadow, and a placeholder shows where it will land.
-  - Won and Lost columns sit after a gap, with their cards at reduced emphasis, because they're closed.
+  - Won and Lost columns sit after a gap, with their cards at reduced emphasis, because they're closed. They show their latest 4 deals and a "Show all N" link (P-6).
 - **Dialogs.** Forms open in a centred dialog 520px wide, and delete confirmations in a smaller one with a Raspberry "Delete" button and a plain "Cancel". Escape closes a dialog, and focus is trapped and then returned.
 
 **Accessibility.** Every action works from the keyboard, including dragging cards (dnd-kit's keyboard sensor). Focus rings are visible: a 2px Cerulean outline. Colors pass AA contrast. Stage and status are never shown by color alone, because the badges carry text.
@@ -351,7 +354,7 @@ All of this follows the brand skill.
 `backend/app/seed.py` creates the data with every date relative to today:
 - **6 organizations** in different industries, such as manufacturing, software, healthcare, logistics, retail and hospitality, with fictional names.
 - **15 contacts**: roughly 6 leads, 4 qualified and 5 customers, and at least 1 with no organization.
-- **12 deals**: 2 in each open stage, 3 Won with close dates spread over the past 12 months, and 1 Lost. At least 2 open deals are late. Each deal's stage-change history leads up to its current stage, so the funnel and timelines look real.
+- **25 deals**: 2 in each open stage, 13 Won with close dates in most of the past 12 months (some months with two), and 4 Lost spread over the year. At least 2 open deals are late. Each deal's stage-change history leads up to its current stage, so the funnel and timelines look real.
 - **About 30 activities** across contacts and deals, of all three types: 3–4 follow-ups overdue, 3–4 due in the next 14 days, and a few marked done.
 
 The seed always produces the same records, with no randomness, so the tests can rely on them.
