@@ -1,0 +1,20 @@
+{
+  "name": "accountable",
+  "private": true,
+  "description": "Accountable, a local sales CRM",
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "node scripts/check-setup.mjs && uv sync --quiet && concurrently --kill-others --names api,web --prefix-colors cyan,green \"uv run uvicorn backend.app.main:create_app --factory --port 8000\" \"npm --workspace frontend run dev\"",
+    "seed": "uv run python -m backend.app.seed",
+    "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
+    "test:backend": "uv run pytest",
+    "test:frontend": "npm --workspace frontend run test",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "concurrently": "^9.2.0"
+  }
+}

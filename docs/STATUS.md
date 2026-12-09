@@ -1,7 +1,79 @@
-The project has not yet started.
+The MVP is built (plan phases 0–9). Every test in `docs/plan.md` section 4 has been written and passes. Nothing is committed yet.
+
+## Run it
+
+You need Node.js 24 or later and [uv](https://docs.astral.sh/uv/). uv downloads Python 3.12 by itself.
+
+```
+npm install        # once
+npm run dev        # backend on :8000, web page on http://localhost:5173
+npm run seed       # put the sample data back (deletes your changes)
+npm test           # backend, frontend and end-to-end tests
+```
+
+- `npm run dev` checks Node, uv and both ports first. If anything is missing or a port is busy, it says so in plain words.
+- The data lives in `data/accountable.db`, which git ignores. A new database is seeded with the sample data, but an existing one is never reseeded unless you run `npm run seed`.
+- The end-to-end tests use their own database in the system temp folder and their own ports (API 8765, web 5799). They never touch your data or a copy of the app you already have running.
+
+## Tests (2026-12-09)
+
+| Suite | Count | Command |
+|---|---|---|
+| Backend (pytest) | 99 passed | `npm run test:backend` |
+| Frontend unit (Vitest, after `tsc`) | 47 passed | `npm run test:frontend` |
+| End-to-end (Playwright in Chrome) | 33 passed | `npm run test:e2e` |
+
+The full suite passed on its last run, after the final fixes, and twice in a row before them. The pipeline spec passed three runs in a row. Every end-to-end test fails if the browser console shows an error.
+
+## What each phase delivered
+
+- **1. Scaffold:** a root npm workspace with `frontend/`, the uv project at the root and the setup check. Playwright uses Chrome, and its fixture resets the data before each test.
+- **2. Data and rules:** SQLite tables through SQLAlchemy Core. Stage rules live in `backend/app/services/` and cover probabilities, the Won or Lost close date, stage-change activities, board positions 0..n-1, cascade deletes with counts, timelines, the dashboard figures and the 25-deal sample data.
+- **3. API:** FastAPI routers for organizations, contacts, deals (including `/move`), activities and the dashboard. Errors come back as 422 with a message for each field, or 404 or 409.
+- **4. Frontend foundation:** the sidebar shell, brand tokens, formatting, a shared table with search and sort, form dialogs, the delete confirmation that counts what goes with a record, and the TanStack Query hooks.
+- **5. Records:** list and record pages for organizations, contacts and deals, and forms that check required fields and show the server's field errors.
+- **6. Activities:** log a note, call or email on a contact or deal. Edit, delete or tick a follow-up done. A deal's activities also show on its main contact's timeline.
+- **7. Pipeline:** six columns with Won and Lost after a gap. Won and Lost show their latest 4 cards, with "Show all". Totals cover each column and the open pipeline, late cards are marked, and each column has "Add deal". You can drag with the mouse or move with the keyboard: left and right change the stage, up and down change the order. Moves show at once and go back if the save fails.
+- **8. Dashboard:** built to mockup A. It has KPI tiles, revenue won by month, deals won and lost by month, the funnel, follow-ups with a done tick box, and recent activity.
+- **9. Proof and polish:** the full test run, a walkthrough by hand, a contrast check and this file.
+
+## Walkthrough by hand (2026-12-09, Chrome, 1440×900)
+
+I checked every section against the spec, mockup A and the brand. I also looked at the form errors, the delete confirmation, a drag in progress, a timeline, the not-found page and a deleted record's page. Problems found and fixed:
+
+- **The board could freeze mid-drag.** Holding a card on the line between two columns made it flip back and forth until React stopped with "Maximum update depth exceeded". The board now uses the collision approach from dnd-kit's multi-container example. A new test in `e2e/pipeline.spec.ts` sweeps a card slowly across every column. It fails on the old code and passes now.
+- **Moving a card with the keyboard didn't work.** The right arrow found the nearest target, which was in the same column. The board now has its own key handling, and the test checks the screen-reader announcements.
+- **The follow-up tick box lagged.** It changed only after the save, so it felt unresponsive. It now ticks at once.
+- **Layout:** money and dates no longer wrap in tables. The pipeline fits all six columns at 1440 px. The contact page's deals table drops Probability and Expected so it fits. The card being dragged no longer shows the link hover style. The won/lost chart legend lists Won first.
+- **Contrast (WCAG AA, 4.5:1 for small text):**
+
+  | What | Before | After | Change |
+  |---|---|---|---|
+  | Muted text | 4.07 | 4.94 | opacity 0.65 → 0.72 |
+  | Chart axis labels | 3.26 | 4.94 | same muted ink |
+  | Sidebar footer | 3.26 | 5.09 | brighter |
+  | Cerulean as text, and the white-on-Cerulean "New" badge | 3.96 | 5.37 | `#0E7396` |
+  | White on Raspberry: Late and Overdue badges, the delete button | 3.62 | 4.53 | `#D63A60` |
+
+  The bright brand colours are unchanged for dots, bars and chart lines. All other text pairs already passed, for example Midnight on Sea Green at 6.4:1.
+
+## Where the build differs from the plan
+
+- **Test ports:** the end-to-end tests use 8765 and 5799, not 8100 and 5174, because 5174 was in use on this machine.
+- **No `e2e/global-setup.ts`:** the backend seeds a new database itself, and the fixture resets the data before each test through `POST /api/test/reset`. That endpoint only exists when `ACCOUNTABLE_ENABLE_RESET=1`, which only the test server sets.
+- **"Restarting the backend keeps changes":** `persistence.spec.ts` starts a second backend on the same database file and reads the change back.
+
+## Known limits
+
+- **Ports:** `npm run dev` always uses ports 8000 and 5173. On this machine both were in use by other projects during the build: stock_journal's Vite server and a Python server. The setup check says which port is busy, but you have to stop the other program.
+- **Opening a deleted record's link:** the page says "Deal not found." Chrome also logs the 404 in its console. That's expected and only happens for a record that no longer exists.
+- **Screen sizes:** I only checked the layout at desktop width (1440 px).
+
+## History
 
 - 2026-12-07: `docs/intent.md` updated after an interview: cascade deletes, stage probabilities, required fields, timelines, 12-month dashboard range, sample data size, brand skill location and the close date set on Won or Lost. The brand skill moved to `.claude/skills/brand/SKILL.md`.
-- 2026-12-07: `docs/spec.md` written: requirements and design for the MVP, with the open concerns and the decisions taken on them listed at the top. No code yet.
-- 2026-12-07: Three dashboard and pipeline mockups (A, B, C) in `docs/mockups/`, as HTML with Playwright screenshots. Not yet chosen.
-- 2026-12-09: `docs/plan.md` written: files that change, ten phases of work (0–9), risks and the tests that prove it. Phase 0 decisions are still open. No code yet.
-- 2026-12-09: Phase 0 decided: mockup A, Won and Lost columns show their latest 4 with "Show all" (spec P-6), and 25 sample deals (intent and spec updated).
+- 2026-12-07: `docs/spec.md` written: requirements and design for the MVP, with the open concerns and the decisions taken on them listed at the top.
+- 2026-12-07: Three dashboard and pipeline mockups (A, B, C) in `docs/mockups/`, as HTML with Playwright screenshots.
+- 2026-12-09: `docs/plan.md` written: files that change, ten phases of work (0–9), risks and the tests that prove it.
+- 2026-12-09: Phase 0 decided: mockup A, Won and Lost columns show their latest 4 with "Show all" (spec P-6), and 25 sample deals.
+- 2026-12-09: Phases 1–9 built and tested, as above.
