@@ -1,0 +1,37 @@
+/* Brand tokens: see .claude/skills/brand/SKILL.md and docs/spec.md section 3.6. */
+:root {
+  --bg: #F0F4F5;
+  --panel: #FFFFFF;
+  --ink: #073B4C;
+  /* 0.72 keeps small muted text at 4.9:1 or better on panels and the page (WCAG AA). */
+  --ink-muted: rgb(7 59 76 / 0.72);
+  --line: rgb(7 59 76 / 0.08);
+  --hover: rgb(7 59 76 / 0.035);
+
+  --primary: #06D6A0;
+  --primary-ink: #047A5C;
+  --secondary: #FFC145;
+  --secondary-ink: #8A6100;
+  --tertiary: #F78C6B;
+  --info: #118AB2;
+  /* Cerulean deepened for text and for fills behind white text (5.4:1). */
+  --info-ink: #0E7396;
+  --alert: #EF476F;
+  --alert-ink: #C42650;
+  /* Raspberry deepened for fills behind white text (4.5:1). */
+  --alert-strong: #D63A60;
+  --muted: #CDD8DB;
+  --sidebar: #073B4C;
+  --sidebar-ink: #CDD8DB;
+
+  --radius-panel: 16px;
+  --radius-card: 12px;
+  --radius-control: 10px;
+  --shadow-panel: 0 1px 2px rgb(7 59 76 / 0.04), 0 8px 24px rgb(7 59 76 / 0.06);
+  --shadow-card: 0 1px 2px rgb(7 59 76 / 0.06);
+  --shadow-lift: 0 18px 40px rgb(7 59 76 / 0.18);
+
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup A · Pipeline · Accountable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="a.css">
+<script src="shared.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main">
+    <header class="page-head">
+      <div><h1>Pipeline</h1><p class="sub">Drag a card to change its stage or its place in a column</p></div>
+      <button class="btn">${'+'} Add deal</button>
+    </header>
+    <div class="toolbar">
+      <div class="search">${'⌕'} Search deals</div>
+      <div class="board-summary" id="summary"></div>
+    </div>
+    <section class="board" id="board"></section>
+  </main>
+</div>
+<script src="a.js"></script>
+<script>
+  renderSidebar('pipeline');
+  document.querySelector('.btn').innerHTML = icon('plus', 16) + ' Add deal';
+  document.querySelector('.search').innerHTML = icon('search', 16) + ' Search deals';
+  document.getElementById('summary').innerHTML = `
+    <div><span>Open deals</span><b>${TOTALS.openCount}</b></div>
+    <div><span>Open value</span><b>${fmtMoney(TOTALS.openValue)}</b></div>
+    <div><span>Expected revenue</span><b>${fmtMoney(TOTALS.expected)}</b></div>`;
+
+  const card = (d) => `
+    <article class="card ${isOpen(d) ? '' : 'closed'}">
+      <div class="card-name">${esc(d.name)}</div>
+      <div class="card-org">${esc(d.org)}</div>
+      <div class="card-foot">
+        <span class="avatar" title="${esc(d.contact)}">${initials(d.contact)}</span>
+        <span class="val">${fmtShort(d.value)}</span>
+        ${isLate(d) ? `<span class="late">Late</span>` : ''}
+        <span class="date">${fmtDate(d.close)}</span>
+      </div>
+    </article>`;
+
+  const col = (s) => {
+    const deals = byStage(s.id);
+    const closed = !OPEN_STAGES.includes(s.id);
+    const shown = closed ? deals.slice(0, 4) : deals;
+    return `<div class="col ${closed ? 'closed' : ''}">
+      <div class="col-head">
+        <div class="col-title"><i style="background:${s.color}"></i>${s.name}<span class="count">${deals.length}</span></div>
+        <div class="col-figs"><span>Value <b>${fmtShort(sum(deals, (d) => d.value))}</b></span>${closed ? "" : `<span style="text-align:right">Expected <b>${fmtShort(sum(deals, expected))}</b></span>`}</div>
+      </div>
+      ${shown.map(card).join('')}
+      ${closed && deals.length > shown.length ? `<div class="add-card">${deals.length - shown.length} more</div>` : ''}
+      <div class="add-card">${icon('plus', 14)} Add deal</div>
+    </div>`;
+  };
+  document.getElementById('board').innerHTML =
+    STAGES.slice(0, 4).map(col).join('') + '<div></div>' + STAGES.slice(4).map(col).join('');
+</script>
+</body>
+</html>

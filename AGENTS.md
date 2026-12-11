@@ -6,7 +6,13 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 - `docs/intent.md`: what we're building
 - `docs/TECH_STACK.md`: the stack
-- `docs/BRAND.md`: the look, for UI work
 - `docs/STATUS.md`: what's done so far
 
 Update `docs/STATUS.md` when you finish a piece of work
+
+## Testing
+
+- `npm test` runs every suite: backend (pytest), frontend unit (`tsc` then Vitest) and end-to-end (Playwright in Chrome). It runs all three even if one fails, prints a summary, and exits non-zero if any test fails.
+- Run `npm test` before you call a piece of work done, and fix failures until it passes. Don't skip, delete or weaken a test to make it pass.
+- A single suite: `npm run test:backend`, `npm run test:frontend` or `npm run test:e2e`.
+- The end-to-end tests use their own database and ports (API 8765, web 5799), so they don't touch your data or a running copy of the app.

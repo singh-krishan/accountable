@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup C · Dashboard · Accountable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="c.css">
+<script src="shared.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <main class="main">
+    <div class="head">
+      <h1>Dashboard</h1>
+      <span class="date mono">Mon 7 Dec 2026</span>
+    </div>
+    <div class="bento">
+      <section class="panel today">
+        <div class="ph"><h2>Your follow-ups</h2><span class="sub" id="fu-count"></span></div>
+        <div id="tasks"></div>
+        <div class="group" style="margin-top:20px"><span>Recent activity</span></div>
+        <ul class="feed" id="feed"></ul>
+      </section>
+
+      <section class="panel kpi-strip" id="kpis"></section>
+
+      <section class="panel wide">
+        <div class="ph">
+          <div><h2>Revenue won</h2><span class="sub">By month, last 12 months, USD</span></div>
+          <div class="mono" style="font-weight:600" id="rev-total"></div>
+        </div>
+        <div id="line"></div>
+      </section>
+
+      <section class="panel">
+        <div class="ph"><div><h2>Sales funnel</h2><span class="sub">Value that reached each stage, last 12 months</span></div></div>
+        <div id="funnel"></div>
+      </section>
+
+      <section class="panel">
+        <div class="ph"><div><h2>Deals won and lost</h2><span class="sub">By month, last 12 months</span></div></div>
+        <div class="legend" style="margin-bottom:8px"><span><i style="background:var(--sea)"></i>Won, above the line</span><span><i style="background:var(--mist)"></i>Lost, below</span></div>
+        <div id="wl"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="c.js"></script>
+<script>
+  renderRail('dashboard');
+  document.getElementById('kpis').innerHTML = [
+    ['Open pipeline', fmtMoney(TOTALS.openValue), `${TOTALS.openCount} open deals`],
+    ['Expected revenue', fmtMoney(TOTALS.expected), 'Value × probability'],
+    ['Revenue won', fmtMoney(TOTALS.wonValue), 'Last 12 months'],
+    ['Deals won', `${TOTALS.wonCount} <span style="font-size:14px;color:var(--muted);font-weight:500">of ${TOTALS.wonCount + TOTALS.lostCount} closed</span>`, `${TOTALS.winRate}% win rate`],
+  ].map(([l, v, n]) => `<div><div class="l">${l}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join('');
+
+  document.getElementById('line').innerHTML = lineChart({ w: 860, h: 270, values: MONTHLY.map((m) => m.revenue), labels: MONTHLY.map((m) => m.label), color: '#06D6A0', fill: false, label: 'Revenue won by month' });
+  document.getElementById('rev-total').textContent = fmtMoney(TOTALS.wonValue);
+  document.getElementById('funnel').innerHTML = funnelSvg(420, 250);
+  document.getElementById('wl').innerHTML = wonLostSvg(420, 222);
+
+  const od = FOLLOW_UPS.filter((f) => daysFrom(f.date) < 0), up = FOLLOW_UPS.filter((f) => daysFrom(f.date) >= 0);
+  document.getElementById('fu-count').textContent = `${FOLLOW_UPS.length} open`;
+  const task = (f, over) => `<div class="task ${over ? 'over' : ''}"><span class="box" role="checkbox" aria-label="Mark done"></span>
+    <div><div class="t">${esc(f.text)}</div><div class="m">${icon(f.kind, 13)} ${esc(f.on)}</div></div>
+    <span class="d ${over ? '' : 'up'}">${over ? relDays(f.date).replace(' overdue', 'd late').replace(' days', '') : fmtDate(f.date)}</span></div>`;
+  document.getElementById('tasks').innerHTML =
+    `<div class="group alert"><span>Overdue</span><span>${od.length}</span></div>` + od.map((f) => task(f, true)).join('') +
+    `<div class="group"><span>Next 14 days</span><span>${up.length}</span></div>` + up.map((f) => task(f, false)).join('');
+
+  document.getElementById('feed').innerHTML = RECENT.slice(0, 5).map((r) => `
+    <li><span class="ic">${icon(r.kind, 15)}</span>
+      <div><div class="t">${r.kind === 'stage' ? `${stageBadge(r.from)} → ${stageBadge(r.to)}` : esc(r.text)}</div><div class="o">${esc(r.on)}</div></div>
+      <span class="w">${relTime(r.when)}</span></li>`).join('');
+</script>
+</body>
+</html>

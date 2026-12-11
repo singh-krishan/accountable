@@ -1,0 +1,18 @@
+.app { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  background: var(--sidebar); color: var(--sidebar-ink); padding: 24px 16px;
+  display: flex; flex-direction: column; gap: 28px;
+  position: sticky; top: 0; height: 100vh;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: #fff; padding: 0 8px; letter-spacing: -0.01em; }
+.mark {
+  width: 30px; height: 30px; border-radius: 9px; background: var(--primary); color: var(--ink);
+  display: grid; place-items: center; font-family: var(--font-serif); font-style: italic; font-size: 20px;
+}
+nav { display: flex; flex-direction: column; gap: 2px; }
+.link { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius-control); font-weight: 500; color: rgb(205 216 219 / 0.82); }
+.link:hover { background: rgb(255 255 255 / 0.05); }
+.active { background: rgb(6 214 160 / 0.14); color: #fff; }
+.active svg { color: var(--primary); }
+.foot { margin-top: auto; font-size: 12px; color: rgb(205 216 219 / 0.72); padding: 0 12px; }
+.main { padding: 32px; width: 100%; max-width: 1440px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
