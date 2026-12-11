@@ -23,6 +23,7 @@ class Doomed:
     contact_ids: list[int] = field(default_factory=list)
     deal_ids: list[int] = field(default_factory=list)
     deal_value: int = 0
+    deal_names: list[str] = field(default_factory=list)
     activity_ids: list[int] = field(default_factory=list)
 
     def impact(self) -> dict:
@@ -33,6 +34,7 @@ class Doomed:
             "contacts": len(self.contact_ids),
             "deals": len(self.deal_ids),
             "deals_value": self.deal_value,
+            "deal_names": self.deal_names,
             "activities": len(self.activity_ids),
         }
 
@@ -50,7 +52,9 @@ def find(conn: Connection, kind: str, record_id: int) -> Doomed:
 
     if kind == "organization":
         doomed.contact_ids = _ids(conn, select(contacts.c.id).where(contacts.c.organization_id == record_id))
-        # Its own deals, and any deal whose main contact works here (a contact can change organization).
+        # Its own deals. A deal's main contact always works at the deal's organization, so the
+        # second test finds nothing extra; it keeps the counts true for any older data where they
+        # don't match, because the foreign-key cascade would delete those deals with the contact.
         doomed.deal_ids = _ids(
             conn,
             select(deals.c.id).where(
@@ -70,7 +74,12 @@ def find(conn: Connection, kind: str, record_id: int) -> Doomed:
         ),
     )
     if kind != "deal":
-        doomed.deal_value = sum(conn.execute(select(deals.c.value).where(deals.c.id.in_(doomed.deal_ids))).scalars())
+        # The confirmation names the deals, most valuable first (spec concern 4).
+        rows = conn.execute(
+            select(deals.c.name, deals.c.value).where(deals.c.id.in_(doomed.deal_ids)).order_by(deals.c.value.desc(), deals.c.name)
+        ).all()
+        doomed.deal_value = sum(r.value for r in rows)
+        doomed.deal_names = [r.name for r in rows]
     return doomed
 
 

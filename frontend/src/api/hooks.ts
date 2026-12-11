@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { api } from './client';
+import { api, failureReason } from './client';
 import type {
   Activity,
   Contact,
@@ -106,8 +106,10 @@ export function useMoveDeal() {
       if (previous) client.setQueryData<Deal[]>(keys.deals, moveCard(previous, id, stage, index));
       return { previous };
     },
-    onError: (_error, _vars, context) => {
+    onError: (error, { id }, context) => {
       if (context?.previous) client.setQueryData(keys.deals, context.previous);
+      const name = context?.previous?.find((d) => d.id === id)?.name ?? 'the deal';
+      toast.error(`Couldn't move ${name}, so it's back where it was. ${failureReason(error)}`);
     },
     onSettled: () => refreshAll(client),
   });

@@ -56,9 +56,8 @@ Everything under `backend/`, `frontend/` and `e2e/` is new. The repo has no appl
 
 | File | Purpose |
 |---|---|
-| `playwright.config.ts` (root) | Uses the `chrome` channel. `webServer` starts the backend on port 8100 and Vite on 5174, with `ACCOUNTABLE_DB` pointing to a temporary file, so the tests never touch your data or a dev server that's already running. |
-| `e2e/global-setup.ts` | Seeds a fresh test database before the run. |
-| `e2e/fixtures.ts` | Reseeds before each test file, and fails a test on any console error (RUN-5). |
+| `playwright.config.ts` (root) | Uses the `chrome` channel. `webServer` starts the backend on port 8765 and Vite on 5799, with `ACCOUNTABLE_DB` pointing to a temporary file and `ACCOUNTABLE_ENABLE_RESET=1`, so the tests never touch your data or a dev server that's already running. |
+| `e2e/fixtures.ts` | Resets the sample data through `POST /api/test/reset` before each test, failing the test if it can't, and fails a test on any console error (RUN-5). This replaced a planned `e2e/global-setup.ts`: a reset per test keeps the tests independent. |
 | `e2e/*.spec.ts` | Listed under Proof. |
 
 ### Docs
@@ -83,7 +82,7 @@ Each phase ends with `npm test` passing, a line in `docs/STATUS.md`, and a commi
 - Root `package.json` with the workspace and scripts, `pyproject.toml`, `uv.lock` and `.python-version`.
 - A FastAPI app with only `/api/health`, and a Vite app showing an empty AppShell with the brand fonts and tokens.
 - `npm run dev` runs `uv sync`, then starts both servers with `concurrently`.
-- `npm test` runs pytest, then Vitest, then Playwright, and stops at the first failure. Each suite starts with one placeholder test, and the e2e test checks that the shell loads with no console errors.
+- `npm test` runs pytest, then Vitest, then Playwright. It runs all three even if one fails, prints a summary, and fails if any did (changed during the build, so one run shows every failure). Each suite starts with one placeholder test, and the e2e test checks that the shell loads with no console errors.
 - Check it works on macOS here. Use `cross-env`-style setup so the commands work on Windows too: no `&&` chains that depend on the shell, and no `export`.
 
 **Done when:** `npm run dev` shows the shell at `localhost:5173`, and `npm test` passes.

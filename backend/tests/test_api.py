@@ -77,6 +77,29 @@ def test_contact_create_update_and_validation(client, ids):
     assert client.post("/api/contacts", json={"name": "Ghost", "organization_id": 999}).status_code == 422
 
 
+def test_moving_a_contact_releases_their_deals_at_the_old_organization(client, ids):
+    """Spec concern 5: a deal's main contact works at the deal's organization."""
+    other = client.post("/api/organizations", json={"name": "Other"}).json()["id"]
+    client.patch(f"/api/contacts/{ids['ada']}", json={"organization_id": other})
+    deal = client.get(f"/api/deals/{ids['deal']}").json()
+    assert deal["organization_id"] == ids["acme"] and deal["contact_id"] is None
+    # The deal can still be edited, and its activities stay with it.
+    assert client.patch(f"/api/deals/{ids['deal']}", json={"value": 12000}).status_code == 200
+    assert [e["description"] for e in client.get(f"/api/deals/{ids['deal']}/timeline").json()] == ["Called"]
+    # Deleting the contact's new organization leaves the old one's deal alone.
+    assert client.get(f"/api/organizations/{other}/delete-impact").json()["deals"] == 0
+
+
+def test_a_contact_staying_put_keeps_their_deals(client, ids):
+    client.patch(f"/api/contacts/{ids['ada']}", json={"job_title": "CTO"})
+    assert client.get(f"/api/deals/{ids['deal']}").json()["contact_id"] == ids["ada"]
+
+
+def test_a_contact_leaving_every_organization_keeps_no_deals(client, ids):
+    client.patch(f"/api/contacts/{ids['ada']}", json={"organization_id": None})
+    assert client.get(f"/api/deals/{ids['deal']}").json()["contact_id"] is None
+
+
 def test_contact_timeline_and_delete(client, ids):
     timeline = client.get(f"/api/contacts/{ids['ada']}/timeline").json()
     assert [e["description"] for e in timeline] == ["Called"]

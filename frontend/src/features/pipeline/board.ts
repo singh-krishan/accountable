@@ -63,4 +63,19 @@ export function moveCard(deals: Deal[], id: number, stage: StageId, index: numbe
     .sort((a, b) => stageOrder(a.stage) - stageOrder(b.stage) || a.position - b.position || a.id - b.id);
 }
 
+/**
+ * The cards a column shows. Past `limit`, it shows the latest `limit` by close date (spec P-6),
+ * kept in board order, plus any card pinned in view (one being dragged or just dropped).
+ */
+export function visibleCards(deals: Deal[], limit: number, pinned: number | null = null): Deal[] {
+  if (deals.length <= limit) return deals;
+  const latest = new Set(
+    [...deals]
+      .sort((a, b) => (b.close_date ?? '').localeCompare(a.close_date ?? '') || a.position - b.position || a.id - b.id)
+      .slice(0, limit)
+      .map((d) => d.id),
+  );
+  return deals.filter((d) => latest.has(d.id) || d.id === pinned);
+}
+
 export { STAGES };

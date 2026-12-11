@@ -7,8 +7,9 @@ import { test as base, expect } from '@playwright/test';
 export const test = base.extend<{ consoleErrors: string[] }>({
   consoleErrors: [
     async ({ page, request }, use) => {
+      // No reset means each test would see the last one's changes, so a missing one fails the test.
       const reset = await request.post('/api/test/reset');
-      if (reset.status() !== 404) expect(reset.ok(), 'reset the test database').toBeTruthy();
+      expect(reset.ok(), `reset the test database (got ${reset.status()})`).toBeTruthy();
       const errors: string[] = [];
       page.on('console', (msg) => {
         if (msg.type() === 'error') errors.push(msg.text());

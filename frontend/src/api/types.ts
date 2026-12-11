@@ -75,6 +75,8 @@ export interface DeleteImpact {
   contacts: number;
   deals: number;
   deals_value: number;
+  /** The deals that go with it, most valuable first (empty when deleting a deal). */
+  deal_names: string[];
   activities: number;
 }
 

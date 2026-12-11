@@ -1,26 +1,34 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import type { DeleteImpact } from '../api/types';
 import { deleteMessage } from '../lib/deleteMessage';
 import { mockApi, renderWithProviders } from '../test/utils';
 import { ConfirmDelete } from './ConfirmDelete';
 
-const impact = { kind: 'organization', id: 3, name: 'Northwind', contacts: 3, deals: 4, deals_value: 210000, activities: 17 } as const;
+const impact: DeleteImpact = { kind: 'organization', id: 3, name: 'Northwind', contacts: 3, deals: 4, deals_value: 210000, deal_names: ['Big one', 'Mid one', 'Small one', 'Tiny one'], activities: 17 };
 
 describe('deleteMessage', () => {
   it('lists what goes with the record', () => {
     expect(deleteMessage(impact)).toBe(
-      "Delete Northwind? This also deletes 3 contacts, 4 deals worth $210,000 USD and 17 activities. This can't be undone.",
+      "Delete Northwind? This also deletes 3 contacts, 4 deals worth $210,000 USD and 17 activities. " +
+        "The deals are Big one, Mid one, Small one and Tiny one. This can't be undone.",
+    );
+  });
+  it('names at most five deals (spec concern 4)', () => {
+    const names = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+    expect(deleteMessage({ ...impact, contacts: 0, deals: 7, activities: 0, deal_names: names })).toBe(
+      "Delete Northwind? This also deletes 7 deals worth $210,000 USD. The deals are A, B, C, D, E and 2 more. This can't be undone.",
     );
   });
   it('uses singulars and skips what is not there', () => {
-    expect(deleteMessage({ ...impact, contacts: 0, deals: 1, deals_value: 5000, activities: 1 })).toBe(
-      "Delete Northwind? This also deletes 1 deal worth $5,000 USD and 1 activity. This can't be undone.",
+    expect(deleteMessage({ ...impact, contacts: 0, deals: 1, deals_value: 5000, deal_names: ['Big one'], activities: 1 })).toBe(
+      "Delete Northwind? This also deletes 1 deal worth $5,000 USD and 1 activity. The deal is Big one. This can't be undone.",
     );
-    expect(deleteMessage({ ...impact, kind: 'deal', contacts: 0, deals: 1, activities: 2 })).toBe(
+    expect(deleteMessage({ ...impact, kind: 'deal', contacts: 0, deals: 1, deal_names: [], activities: 2 })).toBe(
       "Delete Northwind? This also deletes 2 activities. This can't be undone.",
     );
-    expect(deleteMessage({ ...impact, contacts: 0, deals: 0, activities: 0 })).toBe("Delete Northwind? This can't be undone.");
+    expect(deleteMessage({ ...impact, contacts: 0, deals: 0, deal_names: [], activities: 0 })).toBe("Delete Northwind? This can't be undone.");
   });
 });
 

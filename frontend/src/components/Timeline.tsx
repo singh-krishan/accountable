@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { toast } from 'sonner';
+import { failureReason } from '../api/client';
 import { Link } from 'react-router';
 import * as Dialog from '@radix-ui/react-dialog';
 import { ArrowRight, CalendarClock, FileText, Mail, Pencil, Phone, Trash2, X } from 'lucide-react';
@@ -31,7 +33,12 @@ export function DoneToggle({ activity }: { activity: Activity }) {
       <input
         type="checkbox"
         checked={checked}
-        onChange={(e) => save.mutate({ id: activity.id, data: { done: e.target.checked } })}
+        onChange={(e) =>
+          save.mutate(
+            { id: activity.id, data: { done: e.target.checked } },
+            { onError: (error) => toast.error(`Couldn't update the follow-up. ${failureReason(error)}`) },
+          )
+        }
         aria-label={`Mark "${activity.description}" done`}
       />
     </label>
@@ -122,7 +129,12 @@ export function Timeline({ entries, showDeal }: { entries: Activity[]; showDeal?
               <Button
                 variant="danger"
                 onClick={() => {
-                  if (deleting) remove.mutate(deleting.id);
+                  if (deleting) {
+                    remove.mutate(deleting.id, {
+                      onSuccess: () => toast.success('Activity deleted'),
+                      onError: (error) => toast.error(`Couldn't delete the activity. ${failureReason(error)}`),
+                    });
+                  }
                   setDeleting(null);
                 }}
               >

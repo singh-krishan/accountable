@@ -55,8 +55,22 @@ def update_contact(request: Request, contact_id: int, body: dict = Body(...)) ->
         current = fetch(conn, contacts, contact_id, "Contact")
         data = ContactIn.model_validate(current | body)
         _check_organization(conn, data.organization_id)
-        conn.execute(update(contacts).where(contacts.c.id == contact_id).values(**data.model_dump(), updated_at=clock.now()))
+        now = clock.now()
+        conn.execute(update(contacts).where(contacts.c.id == contact_id).values(**data.model_dump(), updated_at=now))
+        _release_deals_elsewhere(conn, contact_id, data.organization_id, now)
         return _one(conn, contact_id)
+
+
+def _release_deals_elsewhere(conn, contact_id: int, organization_id: int | None, now) -> None:
+    """A deal's main contact must work at the deal's organization (spec concern 5).
+
+    So when a contact moves to another organization, or to none, they stop being the main
+    contact of deals at their old one. The deals and their activities stay where they are.
+    """
+    elsewhere = deals.c.contact_id == contact_id
+    if organization_id is not None:
+        elsewhere = elsewhere & (deals.c.organization_id != organization_id)
+    conn.execute(update(deals).where(elsewhere).values(contact_id=None, updated_at=now))
 
 
 @router.get("/{contact_id}/timeline")

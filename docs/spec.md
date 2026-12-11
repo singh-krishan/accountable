@@ -12,11 +12,12 @@ These are the places where the intent is unclear, the constraints pull against e
    - Raspberry is kept for alerts only (late, overdue and delete), so it never means a stage.
 2. **Fonts and working offline.** The brand fonts come from Google Fonts, but the app has to work with no internet connection. **Decision:** the fonts are bundled with the app through the `@fontsource` npm packages, and nothing is loaded from a CDN.
 3. **Sea Green and Marigold are too light for text on white.** **Decision:** add darker text versions, Sea Green Ink `#047A5C` and Marigold Ink `#8A6100`. The bright colors are used only for fills, chart marks and badges with Midnight text. Check every text and background pair against WCAG AA contrast during the build.
-4. **Deleting a contact deletes their deals.** This was the decision, but deleting one person can remove large deals without warning. **Decision:** the confirmation names the deals and their total value as well as the counts, for example: "This also deletes 2 deals worth $85,000 USD and 9 activities." Flag this again if it turns out to hurt in use.
+4. **Deleting a contact deletes their deals.** This was the decision, but deleting one person can remove large deals without warning. **Decision:** the confirmation names the deals, most valuable first and up to five, and gives their total value as well as the counts, for example: "This also deletes 2 deals worth $85,000 USD and 9 activities. The deals are Fleet tracking upgrade and Dock scheduling." Flag this again if it turns out to hurt in use.
 5. **A deal's main contact and organization.** The intent doesn't say whether the main contact must belong to the deal's organization. **Decision:**
    - The contact picker only offers contacts of the deal's organization.
    - Changing the organization clears the main contact.
    - The main contact is optional.
+   - Moving a contact to another organization, or to none, removes them as main contact from their deals at the old one. The deals and their activities stay. The contact form says so when you change the organization.
    - This keeps the cascades consistent: deleting an organization never leaves a deal pointing at a contact somewhere else.
 6. **Contacts without an organization.** An organization isn't required for a contact, so such contacts show "No organization" and still work everywhere.
 7. **What "value reaches each stage" means for the funnel.** **Decision:**
@@ -102,7 +103,7 @@ Requirement IDs are used in tests and in `docs/STATUS.md`. "SC n" points to the 
 ### Pipeline (SC 4)
 
 - **P-1** The board has one column per stage, in stage order. A card shows the deal name, organization, value, close date, main contact's initials and the late marker.
-- **P-6** The Won and Lost columns show their latest 4 deals, by close date, with a "Show all N" link that expands the column in place. Their count, total value and expected revenue always cover every deal in the column, not only the ones shown. A card dropped into Won or Lost goes to the top, so it's among the ones shown.
+- **P-6** The Won and Lost columns show their latest 4 deals, by close date, in their board order, with a "Show all N" link that expands the column in place. Their count, total value and expected revenue always cover every deal in the column, not only the ones shown. A card dropped into Won or Lost goes to the top, so it's among the ones shown.
 - **P-2** You can drag a card to any position in any column. It stays exactly where it's dropped, including after a refresh. You can use the mouse or the keyboard: focus a card, press space, use the arrow keys, then press space to drop.
 - **P-3** A drop updates the board straight away and saves in the background. If the save fails, the card goes back to where it was and an error message explains why.
 - **P-4** The board header shows the total value and expected revenue of all open deals. Each column header shows its deal count, total value and expected revenue. All of these change the moment a card moves.
@@ -129,6 +130,7 @@ The dashboard is the landing page at `/`.
   - expected revenue of open deals
   - revenue won in the last 12 months
   - deals won in the last 12 months
+  - in the tiles' small notes: how many open deals are late, and the win rate and number lost over the last 12 months
 - **DB-2** A line chart of revenue won per month, over the last 12 months including this one. A deal counts in the month of its close date.
 - **DB-3** A bar chart of deals won and lost per month, over the same 12 months.
 - **DB-4** A pipeline funnel (see concern 7) showing the value and deal count that reached each stage, from New to Won.
@@ -268,6 +270,7 @@ All JSON lives under `/api`. A validation failure returns `422 {"errors": {"fiel
 | `POST /api/activities` | Create a note, call or email on a contact or deal |
 | `PATCH`, `DELETE /api/activities/{id}` | Edit or delete; refused for stage changes |
 | `GET /api/dashboard` | Headline figures, monthly series, funnel, follow-ups and recent activity, in one call |
+| `POST /api/test/reset` | Only when `ACCOUNTABLE_ENABLE_RESET=1`, which only the end-to-end tests set: puts the sample data back |
 
 Lists are small (tens of records), so search and sort happen in the browser with TanStack Table, and the API returns whole lists. After any change, the affected queries are invalidated, so every screen shows the new data.
 

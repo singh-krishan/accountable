@@ -32,6 +32,7 @@ def test_organization_impact_counts_everything_that_goes(conn, world):
     assert deletes.impact(conn, "organization", world["acme"]) == {
         "kind": "organization", "id": world["acme"], "name": "Acme",
         "contacts": 2, "deals": 3, "deals_value": 7000, "activities": 6,
+        "deal_names": ["Acme no contact", "Ada deal 2", "Ada deal"],
     }
 
 
@@ -47,6 +48,7 @@ def test_contact_impact_counts_their_deals_and_activities(conn, world):
     assert deletes.impact(conn, "contact", world["ada"]) == {
         "kind": "contact", "id": world["ada"], "name": "Ada",
         "contacts": 0, "deals": 2, "deals_value": 3000, "activities": 4,
+        "deal_names": ["Ada deal 2", "Ada deal"],
     }
 
 
@@ -66,7 +68,8 @@ def test_deal_impact_and_delete(conn, world):
 
 
 def test_a_contact_who_moved_takes_their_old_deals_with_them(conn, world):
-    """Deleting an organization deletes its contacts, so also deals elsewhere where they are main contact."""
+    """Data written before a move cleared the main contact (or by hand) can still have a deal whose
+    main contact works elsewhere. The cascade would delete it with the contact, so the impact counts it."""
     from sqlalchemy import update
     conn.execute(update(contacts).where(contacts.c.id == world["zed"]).values(organization_id=world["acme"]))
     impact = deletes.impact(conn, "organization", world["acme"])

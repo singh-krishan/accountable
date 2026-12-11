@@ -9,6 +9,12 @@ export class ApiError extends Error {
   }
 }
 
+/** Why a call failed, for an error message: the backend's reason, or that it couldn't be reached. */
+export function failureReason(error: unknown): string {
+  if (error instanceof ApiError) return error.message;
+  return "The app couldn't reach its server. Check it's still running, then try again.";
+}
+
 export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const response = await fetch(`/api${path}`, {
     method: init.method ?? 'GET',

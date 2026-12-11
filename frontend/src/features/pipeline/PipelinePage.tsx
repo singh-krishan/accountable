@@ -65,12 +65,17 @@ function Board({ deals, onAdd }: { deals: Deal[]; onAdd: (stage: StageId) => voi
   // While dragging (and until the moved data arrives) the board shows this instead of `base`.
   const [override, setOverride] = useState<Columns | null>(null);
   const [activeId, setActiveId] = useState<number | null>(null);
+  // A dropped card stays in view until the moved data arrives with its new close date.
+  const [droppedId, setDroppedId] = useState<number | null>(null);
   const [expanded, setExpanded] = useState<Partial<Record<StageId, boolean>>>({});
   const columns = override ?? base;
 
   // New data (the optimistic move, or a refresh) replaces the drag's own picture of the board.
   useEffect(() => {
-    if (activeId === null) setOverride(null);
+    if (activeId === null) {
+      setOverride(null);
+      setDroppedId(null);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deals]);
 
@@ -185,6 +190,7 @@ function Board({ deals, onAdd }: { deals: Deal[]; onAdd: (stage: StageId) => voi
       return;
     }
     setOverride(finalCols);
+    setDroppedId(id);
     move.mutate({ id, stage: to, index });
   };
 
@@ -247,7 +253,7 @@ function Board({ deals, onAdd }: { deals: Deal[]; onAdd: (stage: StageId) => voi
                 limit={limit}
                 onShowAll={() => setExpanded((e) => ({ ...e, [s.id]: !e[s.id] }))}
                 expanded={!!expanded[s.id]}
-                activeId={activeId}
+                pinnedId={activeId ?? droppedId}
                 onAdd={() => onAdd(s.id)}
               />
             );

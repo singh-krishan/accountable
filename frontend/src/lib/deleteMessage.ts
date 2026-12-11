@@ -15,7 +15,18 @@ export function deleteMessage(impact: DeleteImpact): string {
   }
   if (impact.activities) parts.push(count(impact.activities, 'activity', 'activities'));
   const also = parts.length ? ` This also deletes ${joinList(parts)}.` : '';
-  return `Delete ${impact.name}?${also} This can't be undone.`;
+  return `Delete ${impact.name}?${also}${dealNames(impact)} This can't be undone.`;
+}
+
+const NAMED = 5;
+
+/** Names the deals that go, so a large one is never lost by surprise (spec concern 4). */
+function dealNames(impact: DeleteImpact): string {
+  const names = impact.kind === 'deal' ? [] : (impact.deal_names ?? []);
+  if (names.length === 0) return '';
+  const more = names.length - NAMED;
+  const listed = more > 0 ? [...names.slice(0, NAMED), `${more} more`] : names;
+  return names.length === 1 ? ` The deal is ${names[0]}.` : ` The deals are ${joinList(listed)}.`;
 }
 
 export function joinList(items: string[]): string {

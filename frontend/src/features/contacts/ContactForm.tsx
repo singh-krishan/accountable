@@ -103,7 +103,17 @@ export function ContactForm({
             {STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
           </select>
         </Field>
-        <Field id="contact-org" label="Organization" error={errors.organization_id?.message} wide>
+        <Field
+          id="contact-org"
+          label="Organization"
+          error={errors.organization_id?.message}
+          hint={
+            contact?.organization_id && orgValue !== String(contact.organization_id)
+              ? `If they're the main contact on deals with ${contact.organization_name}, they won't be any more. The deals stay.`
+              : undefined
+          }
+          wide
+        >
           {/* Controlled, because the options may arrive after the form opens. */}
           <select id="contact-org" className={fieldClass} {...register('organization_id')} value={orgValue ?? ''}>
             <option value="">No organization</option>

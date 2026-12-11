@@ -1,9 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { toast } from 'sonner';
 import { activity } from '../test/factories';
 import { mockApi, renderWithProviders } from '../test/utils';
 import { Timeline } from './Timeline';
+
+vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
 const entries = [
   activity({ id: 1, description: 'Oldest note', occurred_at: '2026-11-01T09:00:00' }),
@@ -47,6 +50,22 @@ describe('Timeline', () => {
     expect(screen.getByText('Overdue')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('checkbox', { name: 'Mark "Send the quote" done' }));
     await waitFor(() => expect(calls).toContainEqual({ method: 'PATCH', path: '/api/activities/4', body: { done: true } }));
+  });
+
+  it('says when ticking a follow-up fails', async () => {
+    mockApi({ 'PATCH /api/activities/4': new Response(JSON.stringify({ detail: 'Activity not found.' }), { status: 404 }) });
+    renderWithProviders(<Timeline entries={entries} />);
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Mark "Send the quote" done' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Couldn't update the follow-up. Activity not found."));
+    expect(screen.getByRole('checkbox', { name: 'Mark "Send the quote" done' })).not.toBeChecked();
+  });
+
+  it('says when deleting an activity fails', async () => {
+    mockApi({ 'DELETE /api/activities/1': new Response(JSON.stringify({ detail: 'Activity not found.' }), { status: 404 }) });
+    renderWithProviders(<Timeline entries={entries} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Delete "Oldest note"' }));
+    await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Couldn't delete the activity. Activity not found."));
   });
 
   it('says so when there is nothing yet', () => {

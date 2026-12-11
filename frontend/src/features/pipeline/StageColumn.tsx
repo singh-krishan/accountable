@@ -4,7 +4,7 @@ import { Plus } from 'lucide-react';
 import type { Deal } from '../../api/types';
 import { formatMoneyShort } from '../../lib/format';
 import type { Stage } from '../../lib/stages';
-import { summarize } from './board';
+import { summarize, visibleCards } from './board';
 import { SortableDealCard } from './DealCard';
 import styles from './Pipeline.module.css';
 
@@ -16,7 +16,7 @@ export function StageColumn({
   limit,
   expanded,
   onShowAll,
-  activeId,
+  pinnedId,
   onAdd,
 }: {
   stage: Stage;
@@ -28,13 +28,13 @@ export function StageColumn({
   limit: number;
   expanded: boolean;
   onShowAll: () => void;
-  activeId: number | null;
+  /** A card to keep in view past the limit: one being dragged, or just dropped. */
+  pinnedId: number | null;
   onAdd: () => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: droppableId });
   const totals = summarize(totalsFrom);
-  // Keep the card being dragged visible even past the limit.
-  const shown = deals.filter((d, i) => i < limit || d.id === activeId);
+  const shown = visibleCards(deals, limit, pinnedId);
   const hidden = deals.length - shown.length;
   const headingId = `column-${stage.id}`;
 

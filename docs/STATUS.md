@@ -79,3 +79,11 @@ I checked every section against the spec, mockup A and the brand. I also looked 
 - 2026-12-09: Phases 1–9 built and tested, as above.
 - 2026-12-11: `npm test` now runs every suite before reporting (`scripts/test-all.mjs`). `.only` is refused. The end-to-end tests start even when another copy of the app's dev server is running (Vite `--bypass-lock`). Testing rules added to `AGENTS.md`.
 - 2026-12-11: Compared the dashboard and pipeline with mockup A in Chrome (1440×900) and fixed the differences: the long date in the dashboard header, text cut off without "…" in follow-ups and recent activity, an activity-type icon on each follow-up, headroom in the won/lost chart, a solid dot for this month on the revenue chart, six equal board columns, and Won and Lost cards at reduced emphasis (spec). Left as built because the spec says otherwise: 10 recent activities (DB-6) and expected revenue on the Won and Lost headers (P-6). Not built: the mockup's search box on the board, which the spec doesn't ask for.
+- 2026-12-11: Fixed the findings of the review against `docs/REVIEW.md`:
+  - Moving a contact to another organization, or to none, now removes them as main contact from their deals at the old one, so those deals can still be edited and deleting the new organization no longer takes them. The contact form warns before you save (spec concern 5).
+  - A failed move on the board now says why, and the card goes back (P-3). So do a failed follow-up tick and a failed activity delete. Deleting an activity also confirms with "Activity deleted".
+  - Won and Lost now show their latest 4 deals by close date, in board order (P-6). A card just dropped stays in view.
+  - The delete confirmation names the deals that go, most valuable first, up to five (spec concern 4).
+  - The end-to-end tests now fail if they can't reset the data before a test.
+  - `docs/plan.md` and `docs/spec.md` now record what changed during the build: the test ports, the reset endpoint, how `npm test` runs, and the extra figures in the dashboard's tile notes.
+  - `npm test`: 102 backend, 54 frontend unit and 33 end-to-end tests pass.

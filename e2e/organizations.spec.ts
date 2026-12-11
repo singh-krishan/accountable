@@ -60,7 +60,7 @@ test('edit an organization', async ({ page }) => {
 test('delete an organization after a confirmation that counts what goes with it', async ({ page }) => {
   await page.getByRole('button', { name: 'Delete Alder & Finch Manufacturing' }).click();
   await expect(confirmDialog(page)).toContainText(
-    "Delete Alder & Finch Manufacturing? This also deletes 3 contacts, 3 deals worth $115,000 USD and 15 activities. This can't be undone.",
+    "Delete Alder & Finch Manufacturing? This also deletes 3 contacts, 3 deals worth $115,000 USD and 15 activities. The deals are Plant maintenance contract, Line sensors retrofit and Quality audit tooling. This can't be undone.",
   );
   await confirmDialog(page).getByRole('button', { name: 'Cancel' }).click();
   await expect(row(page, 'Alder & Finch Manufacturing')).toBeVisible();

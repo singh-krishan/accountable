@@ -1,14 +1,26 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { contact } from '../../test/factories';
 import { mockApi, renderWithProviders } from '../../test/utils';
 import { ContactForm } from './ContactForm';
 
 const organizations = [
   { id: 1, name: 'Northwind', website: null, industry: null, notes: null, contact_count: 0, open_deal_count: 0, open_value: 0 },
+  { id: 2, name: 'Fabrikam', website: null, industry: null, notes: null, contact_count: 0, open_deal_count: 0, open_value: 0 },
 ];
 
 describe('ContactForm', () => {
+  it('says what moving a contact does to their deals (spec concern 5)', async () => {
+    mockApi({ 'GET /api/organizations': organizations });
+    renderWithProviders(<ContactForm open onOpenChange={() => {}} contact={contact({ id: 7, name: 'Dana' })} />);
+    const hint = /they won't be any more/;
+    await screen.findByRole('option', { name: 'Fabrikam' });
+    expect(screen.queryByText(hint)).toBeNull();
+    await userEvent.selectOptions(screen.getByLabelText('Organization'), 'Fabrikam');
+    expect(screen.getByText(hint)).toHaveTextContent('main contact on deals with Northwind');
+  });
+
   it('blocks a save without a name (F-1, F-2)', async () => {
     const calls = mockApi({ 'GET /api/organizations': organizations });
     renderWithProviders(<ContactForm open onOpenChange={() => {}} />);

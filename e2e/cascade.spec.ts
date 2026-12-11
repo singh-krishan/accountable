@@ -10,7 +10,7 @@ test('deleting an organization removes its contacts, deals and activities everyw
   await page.getByRole('link', { name: 'Copperline Logistics' }).click();
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(confirmDialog(page)).toContainText(
-    "Delete Copperline Logistics? This also deletes 2 contacts, 5 deals worth $177,500 USD and 21 activities. This can't be undone.",
+    "Delete Copperline Logistics? This also deletes 2 contacts, 5 deals worth $177,500 USD and 21 activities. The deals are Fleet tracking upgrade, Forklift telemetry, Route planning licences, Warehouse sensors pilot and Dock scheduling. This can't be undone.",
   );
   await confirmDialog(page).getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByRole('heading', { name: 'Organizations', level: 1 })).toBeVisible();

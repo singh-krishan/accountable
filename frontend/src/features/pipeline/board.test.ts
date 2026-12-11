@@ -1,12 +1,15 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement, type ReactNode } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { toast } from 'sonner';
 import { keys, useMoveDeal } from '../../api/hooks';
 import type { Deal } from '../../api/types';
 import { deal } from '../../test/factories';
 import { mockApi } from '../../test/utils';
-import { column, moveCard, openSummary, summarize } from './board';
+import { column, moveCard, openSummary, summarize, visibleCards } from './board';
+
+vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
 const TODAY = '2026-12-07';
 
@@ -60,6 +63,30 @@ describe('moveCard', () => {
   });
 });
 
+describe('visibleCards (P-6)', () => {
+  // Board order puts the oldest close date on top, as after a reorder by hand.
+  const won = [
+    deal({ id: 11, stage: 'won', position: 0, close_date: '2026-01-10' }),
+    deal({ id: 12, stage: 'won', position: 1, close_date: '2026-11-02' }),
+    deal({ id: 13, stage: 'won', position: 2, close_date: '2026-06-15' }),
+    deal({ id: 14, stage: 'won', position: 3, close_date: '2026-12-01' }),
+    deal({ id: 15, stage: 'won', position: 4, close_date: '2026-09-20' }),
+    deal({ id: 16, stage: 'won', position: 5, close_date: '2026-03-03' }),
+  ];
+  const shownIds = (deals: Deal[]) => deals.map((d) => d.id);
+
+  it('shows the latest by close date, in board order', () => {
+    expect(shownIds(visibleCards(won, 4))).toEqual([12, 13, 14, 15]);
+  });
+  it('keeps a pinned card in view as well', () => {
+    expect(shownIds(visibleCards(won, 4, 11))).toEqual([11, 12, 13, 14, 15]);
+  });
+  it('shows every card when they fit, or when expanded', () => {
+    expect(shownIds(visibleCards(won.slice(0, 3), 4))).toEqual([11, 12, 13]);
+    expect(visibleCards(won, Infinity)).toHaveLength(6);
+  });
+});
+
 describe('useMoveDeal', () => {
   function setup() {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
@@ -85,5 +112,6 @@ describe('useMoveDeal', () => {
     act(() => result.current.mutate({ id: 1, stage: 'won', index: 0 }));
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(client.getQueryData<Deal[]>(keys.deals)).toEqual(board);
+    expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/^Couldn't move .+, so it's back where it was\. Deal not found\.$/));
   });
 });
