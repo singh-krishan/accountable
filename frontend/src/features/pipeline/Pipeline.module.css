@@ -2,7 +2,7 @@
 .summary span { display: block; font-size: 12px; color: var(--ink-muted); }
 .summary b { font: 600 18px var(--font-mono); font-variant-numeric: tabular-nums; }
 .board {
-  display: grid; grid-template-columns: repeat(4, minmax(168px, 1fr)) repeat(2, minmax(160px, 0.9fr));
+  display: grid; grid-template-columns: repeat(6, minmax(160px, 1fr));
   gap: 14px; align-items: start; overflow-x: auto; padding-bottom: 8px;
 }
 .column {
@@ -27,7 +27,10 @@
   background: #fff; border-radius: var(--radius-card); padding: 12px 14px; box-shadow: var(--shadow-card);
   display: flex; flex-direction: column; gap: 6px;
 }
-.cardClosed { background: rgb(255 255 255 / 0.85); }
+/* Won and Lost cards are closed, so they sit back (spec: reduced emphasis). Text keeps AA contrast. */
+.cardClosed { background: rgb(255 255 255 / 0.7); box-shadow: none; }
+.cardClosed .cardName { font-weight: 500; }
+.cardClosed .cardValue { font-weight: 500; }
 .cardName { font-weight: 600; line-height: 1.3; color: var(--ink); }
 .cardName:hover { color: var(--primary-ink); text-decoration: underline; }
 .cardOrg { font-size: 12.5px; color: var(--ink-muted); }

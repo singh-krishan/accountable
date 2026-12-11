@@ -15,6 +15,12 @@ import styles from './Timeline.module.css';
 const ICONS = { note: FileText, call: Phone, email: Mail, stage_change: ArrowRight };
 const KIND_LABEL = { note: 'Note', call: 'Call', email: 'Email', stage_change: 'Stage change' };
 
+/** A small inline icon for an activity's kind, labelled for screen readers. */
+export function KindGlyph({ kind }: { kind: Activity['kind'] }) {
+  const Icon = ICONS[kind];
+  return <Icon size={13} aria-label={KIND_LABEL[kind]} role="img" />;
+}
+
 /** A follow-up's tick box: ticking it marks it done (spec A-2). */
 export function DoneToggle({ activity }: { activity: Activity }) {
   const save = useSaveActivity();

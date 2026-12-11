@@ -37,6 +37,16 @@ export function formatDate(value: string | null | undefined): string {
   return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 }
 
+const LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** "Monday 7 December 2026", for the dashboard header (mockup A). */
+export function formatDateLong(value: string | null | undefined): string {
+  if (!value) return '';
+  const d = parseLocal(value);
+  return `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${LONG_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
 /** "Dec 7" */
 export function formatDateShort(value: string | null | undefined): string {
   if (!value) return '';

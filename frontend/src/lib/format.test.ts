@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatDateShort, formatDateTime, formatMoney, formatMoneyShort, formatRelative, parseLocal } from './format';
+import { formatDate, formatDateLong, formatDateShort, formatDateTime, formatMoney, formatMoneyShort, formatRelative, parseLocal } from './format';
 
 describe('money', () => {
   it('always shows the currency', () => {
@@ -26,6 +26,8 @@ describe('dates', () => {
     expect(formatDateShort('2026-01-30')).toBe('Jan 30');
     expect(formatDateTime('2026-12-07T09:05:00')).toBe('Dec 7, 2026 at 09:05');
     expect(formatDate(null)).toBe('');
+    expect(formatDateLong('2026-12-07')).toBe('Monday 7 December 2026');
+    expect(formatDateLong(null)).toBe('');
   });
   it('formats relative times', () => {
     const now = new Date(2026, 11, 7, 12, 0);

@@ -13,6 +13,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
+  forbidOnly: true,
   reporter: [['list']],
   timeout: 30_000,
   expect: { timeout: 7_000 },
@@ -32,7 +33,9 @@ export default defineConfig({
       timeout: 120_000,
     },
     {
-      command: 'npm --workspace frontend run dev',
+      // --bypass-lock: Vite refuses a second dev server for the same project, but this one
+      // has its own port and database, so it can run beside your own copy of the app.
+      command: 'npm --workspace frontend run dev -- --bypass-lock',
       url: `http://localhost:${WEB_PORT}`,
       env: { API_PORT, WEB_PORT },
       reuseExistingServer: false,

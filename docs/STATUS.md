@@ -23,7 +23,7 @@ npm test           # backend, frontend and end-to-end tests
 | Frontend unit (Vitest, after `tsc`) | 47 passed | `npm run test:frontend` |
 | End-to-end (Playwright in Chrome) | 33 passed | `npm run test:e2e` |
 
-The full suite passed on its last run, after the final fixes, and twice in a row before them. The pipeline spec passed three runs in a row. Every end-to-end test fails if the browser console shows an error.
+`npm test` runs all three suites even if one fails, prints a PASS or FAIL summary, and exits with 1 if any test failed (checked with a test made to fail). A test marked `.only` fails the run instead of quietly skipping the rest. The full suite passed on its last run (2026-12-11). The pipeline spec passed three runs in a row. Every end-to-end test fails if the browser console shows an error.
 
 ## What each phase delivered
 
@@ -77,3 +77,5 @@ I checked every section against the spec, mockup A and the brand. I also looked 
 - 2026-12-09: `docs/plan.md` written: files that change, ten phases of work (0–9), risks and the tests that prove it.
 - 2026-12-09: Phase 0 decided: mockup A, Won and Lost columns show their latest 4 with "Show all" (spec P-6), and 25 sample deals.
 - 2026-12-09: Phases 1–9 built and tested, as above.
+- 2026-12-11: `npm test` now runs every suite before reporting (`scripts/test-all.mjs`). `.only` is refused. The end-to-end tests start even when another copy of the app's dev server is running (Vite `--bypass-lock`). Testing rules added to `AGENTS.md`.
+- 2026-12-11: Compared the dashboard and pipeline with mockup A in Chrome (1440×900) and fixed the differences: the long date in the dashboard header, text cut off without "…" in follow-ups and recent activity, an activity-type icon on each follow-up, headroom in the won/lost chart, a solid dot for this month on the revenue chart, six equal board columns, and Won and Lost cards at reduced emphasis (spec). Left as built because the spec says otherwise: 10 recent activities (DB-6) and expected revenue on the Won and Lost headers (P-6). Not built: the mockup's search box on the board, which the spec doesn't ask for.

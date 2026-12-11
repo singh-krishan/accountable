@@ -74,7 +74,10 @@ export function RevenueLineChart({ months }: { months: Months }) {
             stroke="#06D6A0"
             strokeWidth={2.5}
             fill="url(#revenueFill)"
-            dot={{ r: 3.5, fill: '#fff', stroke: '#06D6A0', strokeWidth: 2 }}
+            dot={({ cx, cy, index }) => (
+              // The current month is a solid dot, as in mockup A; the others are hollow.
+              <circle key={index} cx={cx} cy={cy} r={index === last ? 4.5 : 3.5} fill={index === last ? '#06D6A0' : '#fff'} stroke="#06D6A0" strokeWidth={2} />
+            )}
             activeDot={{ r: 5, fill: '#06D6A0', stroke: '#fff', strokeWidth: 2 }}
             isAnimationActive={false}
           >
@@ -109,7 +112,7 @@ export function WonLostBarChart({ months }: { months: Months }) {
         <BarChart data={months} margin={{ top: 8, right: 4, bottom: 0, left: -16 }} barGap={2} barCategoryGap="22%">
           <CartesianGrid vertical={false} stroke={GRID} strokeDasharray="2 4" />
           <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: GRID }} tick={AXIS} tickFormatter={(l: string) => l[0]} interval={0} />
-          <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={AXIS} domain={[0, max]} />
+          <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={AXIS} domain={[0, max + 1]} />
           <Tooltip content={CountTooltip} cursor={{ fill: 'rgb(7 59 76 / 0.04)' }} />
           <Legend
             verticalAlign="top"
@@ -118,6 +121,7 @@ export function WonLostBarChart({ months }: { months: Months }) {
             iconType="square"
             iconSize={10}
             itemSorter={(item) => (item.value === 'Won' ? 0 : 1)}
+            wrapperStyle={{ left: 0, paddingLeft: 0 }}
             formatter={(value) => <span style={{ color: INK_MUTED, fontSize: 12.5 }}>{value}</span>}
           />
           <Bar dataKey="won" name="Won" fill="#06D6A0" radius={[4, 4, 0, 0]} maxBarSize={12} isAnimationActive={false} />

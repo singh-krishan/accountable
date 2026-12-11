@@ -3,9 +3,9 @@ import { useDashboard } from '../../api/hooks';
 import type { Activity, Dashboard } from '../../api/types';
 import { OverdueBadge, StageBadge } from '../../components/badges';
 import { Loaded } from '../../components/states';
-import { ActivityIcon, DoneToggle } from '../../components/Timeline';
+import { ActivityIcon, DoneToggle, KindGlyph } from '../../components/Timeline';
 import { EmptyState, Panel } from '../../components/ui';
-import { formatDate, formatDateShort, formatDateTime, formatMoney, formatRelative } from '../../lib/format';
+import { formatDate, formatDateLong, formatDateShort, formatDateTime, formatMoney, formatRelative } from '../../lib/format';
 import { STAGE } from '../../lib/stages';
 import { RevenueLineChart, WonLostBarChart } from './charts';
 import styles from './Dashboard.module.css';
@@ -24,7 +24,7 @@ export function DashboardPage() {
           <p className={styles.greeting}>{greeting()}</p>
           <h1>Dashboard</h1>
         </div>
-        {query.data && <p className={`${styles.date} mono`}>{formatDate(query.data.today)}</p>}
+        {query.data && <p className={`${styles.date} mono`}>{formatDateLong(query.data.today)}</p>}
       </header>
       <Loaded query={query} label="dashboard">
         {(data) => <DashboardBody data={data} />}
@@ -80,16 +80,14 @@ function DashboardBody({ data }: { data: Dashboard }) {
                 <li key={a.id} className={styles.item}>
                   <ActivityIcon kind={a.kind} />
                   <div className={styles.itemBody}>
-                    <p className={styles.itemTitle}>
-                      {a.kind === 'stage_change' && a.from_stage && a.to_stage ? (
-                        <>
-                          <StageBadge stage={a.from_stage} /> <span className="muted">→</span> <StageBadge stage={a.to_stage} />
-                          <span className="visually-hidden">{a.description}</span>
-                        </>
-                      ) : (
-                        a.description
-                      )}
-                    </p>
+                    {a.kind === 'stage_change' && a.from_stage && a.to_stage ? (
+                      <p className={styles.stageLine}>
+                        <StageBadge stage={a.from_stage} /> <span className="muted">→</span> <StageBadge stage={a.to_stage} />
+                        <span className="visually-hidden">{a.description}</span>
+                      </p>
+                    ) : (
+                      <p className={styles.itemTitle} title={a.description}>{a.description}</p>
+                    )}
                     <p className={styles.itemMeta}><RecordLink activity={a} /></p>
                   </div>
                   <time className={`${styles.itemDate} mono muted`} dateTime={a.occurred_at} title={formatDateTime(a.occurred_at)}>
@@ -156,8 +154,8 @@ function FollowUps({ overdue, upcoming }: { overdue: Activity[]; upcoming: Activ
             <li key={a.id} className={styles.item} data-testid="follow-up">
               <DoneToggle activity={a} />
               <div className={styles.itemBody}>
-                <p className={styles.itemTitle}>{a.description}</p>
-                <p className={styles.itemMeta}><RecordLink activity={a} /></p>
+                <p className={styles.itemTitle} title={a.description}>{a.description}</p>
+                <p className={styles.itemMeta}><KindGlyph kind={a.kind} /><RecordLink activity={a} /></p>
               </div>
               {late && <OverdueBadge />}
               <span className={`${styles.itemDate} mono ${late ? styles.isAlert : styles.isInfo}`} title={formatDate(a.follow_up_date)}>
