@@ -9,6 +9,7 @@ Make a separate pass over every change for each of these:
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
 - **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra.
+- **Meets STANDARDS.md:** the change follows every rule in `docs/STANDARDS.md`. Flag each place it doesn't, with the rule it breaks.
 - **Described by spec.md:** flag any code the change adds or alters that `docs/spec.md` doesn't describe. Either the spec is updated in the same change or the code shouldn't be there.
 
 ## Important
