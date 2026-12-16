@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -14,7 +14,10 @@ export const contactSchema = z.object({
   email: z
     .string()
     .trim()
-    .refine((v) => v === '' || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), 'Enter an email address, such as name@example.com.'),
+    .refine(
+      (v) => v === '' || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v),
+      'Enter an email address, such as name@example.com.',
+    ),
   phone: z.string(),
   job_title: z.string(),
   organization_id: z.string(),
@@ -22,40 +25,60 @@ export const contactSchema = z.object({
 });
 type Values = z.infer<typeof contactSchema>;
 
-export function ContactForm({
-  open,
-  onOpenChange,
-  contact,
-  organizationId,
-}: {
+type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   contact?: Contact | null;
   /** Fill in the organization when adding from its page. */
   organizationId?: number;
-}) {
+};
+
+/** The contact's own values, or a new lead's, at the given organization. */
+function startValues({ contact, organizationId }: Props): Values {
+  if (!contact)
+    return {
+      name: '',
+      email: '',
+      phone: '',
+      job_title: '',
+      organization_id: String(organizationId ?? ''),
+      status: 'lead',
+    };
+  return {
+    name: contact.name,
+    email: contact.email ?? '',
+    phone: contact.phone ?? '',
+    job_title: contact.job_title ?? '',
+    organization_id: String(contact.organization_id ?? organizationId ?? ''),
+    status: contact.status as StatusId,
+  };
+}
+
+/**
+ * The form is mounted only while the dialog is open, once per record, so each opening starts from the
+ * record's values and a background refresh never wipes what's being typed.
+ */
+export function ContactForm(props: Props) {
+  return props.open ? (
+    <ContactDialog key={`${props.contact?.id ?? 'new'}-${props.organizationId ?? ''}`} {...props} />
+  ) : null;
+}
+
+function ContactDialog({ open, onOpenChange, contact, organizationId }: Props) {
   const save = useSaveContact();
   const organizations = useOrganizations();
   const [summary, setSummary] = useState<string | null>(null);
-  const { register, handleSubmit, reset, setError, control, formState: { errors } } = useForm<Values>({
+  const {
+    register,
+    handleSubmit,
+    setError,
+    control,
+    formState: { errors },
+  } = useForm<Values>({
     resolver: zodResolver(contactSchema),
+    defaultValues: startValues({ open, onOpenChange, contact, organizationId }),
   });
   const orgValue = useWatch({ control, name: 'organization_id' });
-
-  useEffect(() => {
-    if (!open) return;
-    setSummary(null);
-    reset({
-      name: contact?.name ?? '',
-      email: contact?.email ?? '',
-      phone: contact?.phone ?? '',
-      job_title: contact?.job_title ?? '',
-      organization_id: String(contact?.organization_id ?? organizationId ?? ''),
-      status: (contact?.status ?? 'lead') as StatusId,
-    });
-    // Only when the dialog opens or switches record, so a background refresh never wipes typing.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, contact?.id, organizationId]);
 
   const submit = handleSubmit(
     (values) => {
@@ -76,7 +99,9 @@ export function ContactForm({
             onOpenChange(false);
           },
           onError: (error) =>
-            setSummary(applyServerErrors(error, setError, ['name', 'email', 'phone', 'job_title', 'organization_id', 'status'])),
+            setSummary(
+              applyServerErrors(error, setError, ['name', 'email', 'phone', 'job_title', 'organization_id', 'status']),
+            ),
         },
       );
     },
@@ -84,13 +109,27 @@ export function ContactForm({
   );
 
   return (
-    <FormDialog open={open} onOpenChange={onOpenChange} title={contact ? 'Edit contact' : 'Add contact'} onSubmit={submit} saving={save.isPending} summary={summary}>
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={contact ? 'Edit contact' : 'Add contact'}
+      onSubmit={submit}
+      saving={save.isPending}
+      summary={summary}
+      initialFocus="contact-name"
+    >
       <div className={gridClass}>
         <Field id="contact-name" label="Name" required error={errors.name?.message} wide>
-          <input id="contact-name" className={fieldClass} autoFocus aria-invalid={!!errors.name} {...register('name')} />
+          <input id="contact-name" className={fieldClass} aria-invalid={!!errors.name} {...register('name')} />
         </Field>
         <Field id="contact-email" label="Email" error={errors.email?.message}>
-          <input id="contact-email" type="email" className={fieldClass} aria-invalid={!!errors.email} {...register('email')} />
+          <input
+            id="contact-email"
+            type="email"
+            className={fieldClass}
+            aria-invalid={!!errors.email}
+            {...register('email')}
+          />
         </Field>
         <Field id="contact-phone" label="Phone">
           <input id="contact-phone" type="tel" className={fieldClass} {...register('phone')} />
@@ -100,7 +139,11 @@ export function ContactForm({
         </Field>
         <Field id="contact-status" label="Status">
           <select id="contact-status" className={fieldClass} {...register('status')}>
-            {STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+            {STATUSES.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.label}
+              </option>
+            ))}
           </select>
         </Field>
         <Field
@@ -117,7 +160,11 @@ export function ContactForm({
           {/* Controlled, because the options may arrive after the form opens. */}
           <select id="contact-org" className={fieldClass} {...register('organization_id')} value={orgValue ?? ''}>
             <option value="">No organization</option>
-            {(organizations.data ?? []).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+            {(organizations.data ?? []).map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.name}
+              </option>
+            ))}
           </select>
         </Field>
       </div>

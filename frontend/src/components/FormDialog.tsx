@@ -1,4 +1,4 @@
-import type { FormEventHandler, ReactNode } from 'react';
+import { useRef, type FormEventHandler, type ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { AlertCircle, X } from 'lucide-react';
 import { Button } from './ui';
@@ -13,6 +13,7 @@ export function FormDialog({
   saving,
   summary,
   submitLabel = 'Save',
+  initialFocus,
   children,
 }: {
   open: boolean;
@@ -22,20 +23,29 @@ export function FormDialog({
   saving?: boolean;
   summary?: string | null;
   submitLabel?: string;
+  /** The id of the field to focus when the dialog opens. Without it, the first control (Close) gets focus. */
+  initialFocus?: string;
   children: ReactNode;
 }) {
+  const formRef = useRef<HTMLFormElement>(null);
+  const focusField = (event: Event) => {
+    const field = initialFocus ? formRef.current?.querySelector<HTMLElement>(`#${initialFocus}`) : null;
+    if (!field) return;
+    event.preventDefault();
+    field.focus();
+  };
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className={styles.overlay} />
-        <Dialog.Content className={styles.dialog} aria-describedby={undefined}>
+        <Dialog.Content className={styles.dialog} aria-describedby={undefined} onOpenAutoFocus={focusField}>
           <div className={styles.dialogHead}>
             <Dialog.Title className={styles.dialogTitle}>{title}</Dialog.Title>
             <Dialog.Close className={styles.close} aria-label="Close">
               <X size={18} aria-hidden="true" />
             </Dialog.Close>
           </div>
-          <form onSubmit={onSubmit} noValidate className={styles.form}>
+          <form ref={formRef} onSubmit={onSubmit} noValidate className={styles.form}>
             {summary && (
               <p role="alert" className={styles.summary}>
                 <AlertCircle size={16} aria-hidden="true" /> {summary}
@@ -78,11 +88,18 @@ export function Field({
     <div className={`${styles.field} ${wide ? styles.wide : ''} ${error ? styles.invalid : ''}`}>
       <label htmlFor={id}>
         {label}
-        {required && <span className={styles.required} aria-hidden="true"> *</span>}
+        {required && (
+          <span className={styles.required} aria-hidden="true">
+            {' '}
+            *
+          </span>
+        )}
       </label>
       {children}
       {error ? (
-        <p className={styles.error} id={`${id}-error`}>{error}</p>
+        <p className={styles.error} id={`${id}-error`}>
+          {error}
+        </p>
       ) : (
         hint && <p className={styles.hint}>{hint}</p>
       )}

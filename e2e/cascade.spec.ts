@@ -4,7 +4,9 @@ import { confirmDialog, goTo, row } from './helpers';
 test('deleting an organization removes its contacts, deals and activities everywhere', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('kpi-open-pipeline')).toHaveText('$303,000 USD');
-  await expect(page.getByRole('list', { name: 'Recent activity' })).toContainText('Walked Dana through the van install plan.');
+  await expect(page.getByRole('list', { name: 'Recent activity' })).toContainText(
+    'Walked Dana through the van install plan.',
+  );
 
   await goTo(page, 'Organizations');
   await page.getByRole('link', { name: 'Copperline Logistics' }).click();
@@ -22,7 +24,13 @@ test('deleting an organization removes its contacts, deals and activities everyw
   await expect(row(page, 'Owen Price')).toHaveCount(0);
 
   await goTo(page, 'Deals');
-  for (const name of ['Fleet tracking upgrade', 'Warehouse sensors pilot', 'Dock scheduling', 'Route planning licences', 'Forklift telemetry']) {
+  for (const name of [
+    'Fleet tracking upgrade',
+    'Warehouse sensors pilot',
+    'Dock scheduling',
+    'Route planning licences',
+    'Forklift telemetry',
+  ]) {
     await expect(row(page, name)).toHaveCount(0);
   }
 

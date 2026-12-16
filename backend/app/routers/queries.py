@@ -37,16 +37,13 @@ def contact_rows(conn: Connection, where=None) -> list[dict]:
 
 def deal_rows(conn: Connection, where=None) -> list[dict]:
     """Deals in board order: by stage, then top to bottom."""
-    query = (
-        select(
-            deals,
-            organizations.c.name.label("organization_name"),
-            contacts.c.name.label("contact_name"),
-        )
-        .select_from(
-            deals.join(organizations, deals.c.organization_id == organizations.c.id).outerjoin(
-                contacts, deals.c.contact_id == contacts.c.id
-            )
+    query = select(
+        deals,
+        organizations.c.name.label("organization_name"),
+        contacts.c.name.label("contact_name"),
+    ).select_from(
+        deals.join(organizations, deals.c.organization_id == organizations.c.id).outerjoin(
+            contacts, deals.c.contact_id == contacts.c.id
         )
     )
     if where is not None:

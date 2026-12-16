@@ -36,7 +36,9 @@ def test_late_deals_and_follow_ups_due_and_overdue(seeded):
     with seeded.connect() as conn:
         all_deals = rows(conn, deals)
         assert sum(is_late(d["stage"], d["close_date"], TODAY) for d in all_deals) >= 2
-        assert any(d["stage"] in ("new", "qualified", "proposal", "negotiation") and d["close_date"] > TODAY for d in all_deals)
+        assert any(
+            d["stage"] in ("new", "qualified", "proposal", "negotiation") and d["close_date"] > TODAY for d in all_deals
+        )
         follow_ups = dashboard.build(conn, TODAY)["follow_ups"]
         assert 3 <= len(follow_ups["overdue"]) <= 4
         assert 3 <= len(follow_ups["upcoming"]) <= 4

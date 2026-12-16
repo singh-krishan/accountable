@@ -49,11 +49,17 @@ export function StageColumn({
         <h2 id={headingId} className={styles.columnTitle}>
           <i style={{ background: stage.color }} aria-hidden="true" />
           {stage.label}
-          <span className={styles.count} data-testid="column-count">{totals.count}</span>
+          <span className={styles.count} data-testid="column-count">
+            {totals.count}
+          </span>
         </h2>
         <div className={styles.figures}>
-          <span>Value <b data-testid="column-value">{formatMoneyShort(totals.value)}</b></span>
-          <span>Expected <b data-testid="column-expected">{formatMoneyShort(totals.expected)}</b></span>
+          <span>
+            Value <b data-testid="column-value">{formatMoneyShort(totals.value)}</b>
+          </span>
+          <span>
+            Expected <b data-testid="column-expected">{formatMoneyShort(totals.expected)}</b>
+          </span>
         </div>
       </header>
       <SortableContext id={droppableId} items={shown.map((d) => d.id)} strategy={verticalListSortingStrategy}>

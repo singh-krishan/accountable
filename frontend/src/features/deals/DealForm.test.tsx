@@ -5,7 +5,16 @@ import { contact } from '../../test/factories';
 import { mockApi, renderWithProviders } from '../../test/utils';
 import { DealForm } from './DealForm';
 
-const org = (id: number, name: string) => ({ id, name, website: null, industry: null, notes: null, contact_count: 0, open_deal_count: 0, open_value: 0 });
+const org = (id: number, name: string) => ({
+  id,
+  name,
+  website: null,
+  industry: null,
+  notes: null,
+  contact_count: 0,
+  open_deal_count: 0,
+  open_value: 0,
+});
 const routes = {
   'GET /api/organizations': [org(1, 'Northwind'), org(2, 'Southwind')],
   'GET /api/contacts': [
@@ -20,7 +29,9 @@ describe('DealForm', () => {
     renderWithProviders(<DealForm open onOpenChange={() => {}} />);
     await screen.findByRole('option', { name: 'Northwind' });
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Add a name, an organization and a value to save this deal.');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Add a name, an organization and a value to save this deal.',
+    );
     expect(calls.filter((c) => c.method !== 'GET')).toHaveLength(0);
   });
 
@@ -73,7 +84,10 @@ describe('DealForm', () => {
   it('shows the server’s field errors from a 422 (F-3)', async () => {
     mockApi({
       ...routes,
-      'POST /api/deals': new Response(JSON.stringify({ errors: { contact_id: "The main contact must work at the deal's organization." } }), { status: 422 }),
+      'POST /api/deals': new Response(
+        JSON.stringify({ errors: { contact_id: "The main contact must work at the deal's organization." } }),
+        { status: 422 },
+      ),
     });
     renderWithProviders(<DealForm open onOpenChange={() => {}} organizationId={1} />);
     await screen.findByRole('option', { name: 'Dana Okafor' });

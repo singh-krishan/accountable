@@ -46,7 +46,11 @@ export function ConfirmDelete({
             </Dialog.Close>
           </div>
           <Dialog.Description className={styles.message}>
-            {impact.data ? deleteMessage(impact.data) : impact.isError ? 'This record could not be found.' : 'Checking what else goes with it…'}
+            {impact.data
+              ? deleteMessage(impact.data)
+              : impact.isError
+                ? 'This record could not be found.'
+                : 'Checking what else goes with it…'}
           </Dialog.Description>
           <div className={styles.footer}>
             <Dialog.Close asChild>

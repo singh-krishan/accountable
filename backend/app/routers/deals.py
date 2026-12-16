@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Body, Request
 
 from backend.app import clock
@@ -39,7 +41,7 @@ def get_deal(request: Request, deal_id: int) -> dict:
 
 
 @router.patch("/{deal_id}")
-def update_deal(request: Request, deal_id: int, body: dict = Body(...)) -> dict:
+def update_deal(request: Request, deal_id: int, body: Annotated[dict, Body()]) -> dict:
     with transaction(request) as conn:
         current = fetch(conn, deals, deal_id, "Deal")
         # Check the edited record as a whole, then pass on only the fields the request named,

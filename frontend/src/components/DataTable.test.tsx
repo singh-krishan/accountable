@@ -6,13 +6,21 @@ import { renderWithProviders } from '../test/utils';
 import { DataTable } from './DataTable';
 import { stageOrder, type StageId } from '../lib/stages';
 
-interface Row { name: string; value: number; close: string; stage: StageId }
+interface Row {
+  name: string;
+  value: number;
+  close: string;
+  stage: StageId;
+}
 const col = createColumnHelper<Row>();
 const columns = [
   col.accessor('name', { header: 'Name' }),
   col.accessor('value', { header: 'Value', meta: { numeric: true } }),
   col.accessor('close', { header: 'Close date' }),
-  col.accessor('stage', { header: 'Stage', sortingFn: (a, b) => stageOrder(a.original.stage) - stageOrder(b.original.stage) }),
+  col.accessor('stage', {
+    header: 'Stage',
+    sortingFn: (a, b) => stageOrder(a.original.stage) - stageOrder(b.original.stage),
+  }),
 ];
 const data: Row[] = [
   { name: 'Beta', value: 500, close: '2027-01-10', stage: 'won' },
@@ -21,7 +29,10 @@ const data: Row[] = [
 ];
 
 function names() {
-  return screen.getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('cell')[0].textContent);
+  return screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((r) => within(r).getAllByRole('cell')[0].textContent);
 }
 
 describe('DataTable', () => {
@@ -50,7 +61,16 @@ describe('DataTable', () => {
   it('has edit and delete on each row', async () => {
     const onEdit = vi.fn();
     const onDelete = vi.fn();
-    renderWithProviders(<DataTable data={data} columns={columns} noun="deals" rowName={(r) => r.name} onEdit={onEdit} onDelete={onDelete} />);
+    renderWithProviders(
+      <DataTable
+        data={data}
+        columns={columns}
+        noun="deals"
+        rowName={(r) => r.name}
+        onEdit={onEdit}
+        onDelete={onDelete}
+      />,
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Edit Gamma' }));
     await userEvent.click(screen.getByRole('button', { name: 'Delete Beta' }));
     expect(onEdit).toHaveBeenCalledWith(data[2]);

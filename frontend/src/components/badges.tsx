@@ -5,7 +5,11 @@ import { Badge } from './ui';
 
 export function StageBadge({ stage }: { stage: StageId }) {
   const s = STAGE[stage];
-  return <Badge color={s.badge ?? s.color} ink={s.ink}>{s.label}</Badge>;
+  return (
+    <Badge color={s.badge ?? s.color} ink={s.ink}>
+      {s.label}
+    </Badge>
+  );
 }
 
 const STATUS_COLORS: Record<StatusId, [string, string]> = {
@@ -16,7 +20,11 @@ const STATUS_COLORS: Record<StatusId, [string, string]> = {
 
 export function StatusBadge({ status }: { status: StatusId }) {
   const [bg, ink] = STATUS_COLORS[status];
-  return <Badge color={bg} ink={ink} pill>{STATUS_LABEL[status]}</Badge>;
+  return (
+    <Badge color={bg} ink={ink} pill>
+      {STATUS_LABEL[status]}
+    </Badge>
+  );
 }
 
 export function LateBadge() {

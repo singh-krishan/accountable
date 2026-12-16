@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -13,41 +13,47 @@ export const organizationSchema = z.object({
   website: z
     .string()
     .trim()
-    .refine((v) => v === '' || /^(https?:\/\/)?[^\s/]+\.[^\s/]+(\/\S*)?$/i.test(v), 'Enter a web address, such as example.com.'),
+    .refine(
+      (v) => v === '' || /^(https?:\/\/)?[^\s/]+\.[^\s/]+(\/\S*)?$/i.test(v),
+      'Enter a web address, such as example.com.',
+    ),
   industry: z.string(),
   notes: z.string(),
 });
 type Values = z.infer<typeof organizationSchema>;
 
-const empty: Values = { name: '', website: '', industry: '', notes: '' };
-
-export function OrganizationForm({
-  open,
-  onOpenChange,
-  organization,
-  onSaved,
-}: {
+type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   organization?: Pick<Organization, 'id' | 'name' | 'website' | 'industry' | 'notes'> | null;
   onSaved?: (org: Organization) => void;
-}) {
+};
+
+/**
+ * The form is mounted only while the dialog is open, once per record, so each opening starts from the
+ * record's values and a background refresh never wipes what's being typed.
+ */
+export function OrganizationForm(props: Props) {
+  return props.open ? <OrganizationDialog key={props.organization?.id ?? 'new'} {...props} /> : null;
+}
+
+function OrganizationDialog({ open, onOpenChange, organization, onSaved }: Props) {
   const save = useSaveOrganization();
   const [summary, setSummary] = useState<string | null>(null);
-  const { register, handleSubmit, reset, setError, formState: { errors } } = useForm<Values>({
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors },
+  } = useForm<Values>({
     resolver: zodResolver(organizationSchema),
-    defaultValues: empty,
+    defaultValues: {
+      name: organization?.name ?? '',
+      website: organization?.website ?? '',
+      industry: organization?.industry ?? '',
+      notes: organization?.notes ?? '',
+    },
   });
-
-  useEffect(() => {
-    if (!open) return;
-    setSummary(null);
-    reset(organization
-      ? { name: organization.name, website: organization.website ?? '', industry: organization.industry ?? '', notes: organization.notes ?? '' }
-      : empty);
-    // Only when the dialog opens or switches record, so a background refresh never wipes typing.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, organization?.id]);
 
   const submit = handleSubmit(
     (values) => {
@@ -81,16 +87,23 @@ export function OrganizationForm({
       onSubmit={submit}
       saving={save.isPending}
       summary={summary}
+      initialFocus="org-name"
     >
       <div className={gridClass}>
         <Field id="org-name" label="Name" required error={errors.name?.message} wide>
-          <input id="org-name" className={fieldClass} autoFocus aria-invalid={!!errors.name} {...register('name')} />
+          <input id="org-name" className={fieldClass} aria-invalid={!!errors.name} {...register('name')} />
         </Field>
         <Field id="org-industry" label="Industry" error={errors.industry?.message}>
           <input id="org-industry" className={fieldClass} {...register('industry')} />
         </Field>
         <Field id="org-website" label="Website" error={errors.website?.message}>
-          <input id="org-website" className={fieldClass} placeholder="example.com" aria-invalid={!!errors.website} {...register('website')} />
+          <input
+            id="org-website"
+            className={fieldClass}
+            placeholder="example.com"
+            aria-invalid={!!errors.website}
+            {...register('website')}
+          />
         </Field>
         <Field id="org-notes" label="Notes" wide>
           <textarea id="org-notes" className={fieldClass} rows={3} {...register('notes')} />

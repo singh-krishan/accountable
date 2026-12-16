@@ -10,7 +10,14 @@ OPEN_STAGES = STAGES[:4]
 CLOSED_STAGES = ("won", "lost")
 STAGE_ORDER = {stage: i for i, stage in enumerate(STAGES)}
 STAGE_PROBABILITY = {"new": 10, "qualified": 25, "proposal": 50, "negotiation": 75, "won": 100, "lost": 0}
-STAGE_LABELS = {"new": "New", "qualified": "Qualified", "proposal": "Proposal", "negotiation": "Negotiation", "won": "Won", "lost": "Lost"}
+STAGE_LABELS = {
+    "new": "New",
+    "qualified": "Qualified",
+    "proposal": "Proposal",
+    "negotiation": "Negotiation",
+    "won": "Won",
+    "lost": "Lost",
+}
 
 
 def is_open(stage: str) -> bool:

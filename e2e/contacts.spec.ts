@@ -54,7 +54,7 @@ test('edit a contact and delete one from their page', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Ben Carter' }).click();
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(confirmDialog(page)).toContainText("Delete Ben Carter?");
+  await expect(confirmDialog(page)).toContainText('Delete Ben Carter?');
   await confirmDialog(page).getByRole('button', { name: 'Delete' }).click();
   await expect(page.getByRole('heading', { name: 'Contacts', level: 1 })).toBeVisible();
   await expect(page.getByText('Ben Carter deleted')).toBeVisible();

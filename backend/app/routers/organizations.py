@@ -1,5 +1,6 @@
-from fastapi import APIRouter, Body, Request
+from typing import Annotated
 
+from fastapi import APIRouter, Body, Request
 from sqlalchemy import insert, update
 
 from backend.app import clock
@@ -31,8 +32,10 @@ def create_organization(request: Request, body: OrganizationIn) -> dict:
     now = clock.now()
     with transaction(request) as conn:
         org_id = conn.execute(
-            insert(organizations).values(**body.model_dump(), created_at=now, updated_at=now)
-        ).inserted_primary_key[0]
+            insert(organizations)
+            .values(**body.model_dump(), created_at=now, updated_at=now)
+            .returning(organizations.c.id)
+        ).scalar_one()
         return _one(conn, org_id)
 
 
@@ -46,11 +49,15 @@ def get_organization(request: Request, org_id: int) -> dict:
 
 
 @router.patch("/{org_id}")
-def update_organization(request: Request, org_id: int, body: dict = Body(...)) -> dict:
+def update_organization(request: Request, org_id: int, body: Annotated[dict, Body()]) -> dict:
     with transaction(request) as conn:
         current = fetch(conn, organizations, org_id, "Organization")
         data = OrganizationIn.model_validate(current | body)
-        conn.execute(update(organizations).where(organizations.c.id == org_id).values(**data.model_dump(), updated_at=clock.now()))
+        conn.execute(
+            update(organizations)
+            .where(organizations.c.id == org_id)
+            .values(**data.model_dump(), updated_at=clock.now())
+        )
         return _one(conn, org_id)
 
 

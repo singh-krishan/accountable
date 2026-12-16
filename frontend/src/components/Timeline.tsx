@@ -27,7 +27,8 @@ export function KindGlyph({ kind }: { kind: Activity['kind'] }) {
 export function DoneToggle({ activity }: { activity: Activity }) {
   const save = useSaveActivity();
   // Show the tick at once, while the save is on its way.
-  const checked = save.isPending && save.variables?.data.done !== undefined ? !!save.variables.data.done : activity.done;
+  const checked =
+    save.isPending && save.variables?.data.done !== undefined ? !!save.variables.data.done : activity.done;
   return (
     <label className={styles.done}>
       <input
@@ -64,7 +65,8 @@ export function Timeline({ entries, showDeal }: { entries: Activity[]; showDeal?
 
   const sorted = [...entries].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at) || b.id - a.id);
 
-  if (entries.length === 0) return <EmptyState>Nothing has happened here yet. Log a note, call or email above.</EmptyState>;
+  if (entries.length === 0)
+    return <EmptyState>Nothing has happened here yet. Log a note, call or email above.</EmptyState>;
 
   return (
     <>
@@ -84,11 +86,15 @@ export function Timeline({ entries, showDeal }: { entries: Activity[]; showDeal?
                 <p className={styles.text}>{entry.description}</p>
               )}
               <p className={styles.meta}>
-                <time dateTime={entry.occurred_at} title={formatDateTime(entry.occurred_at)}>{formatRelative(entry.occurred_at)}</time>
+                <time dateTime={entry.occurred_at} title={formatDateTime(entry.occurred_at)}>
+                  {formatRelative(entry.occurred_at)}
+                </time>
                 {showDeal && entry.deal_id && (
                   <>
                     {' · '}
-                    <Link className={styles.tag} to={`/deals/${entry.deal_id}`}>{entry.deal_name}</Link>
+                    <Link className={styles.tag} to={`/deals/${entry.deal_id}`}>
+                      {entry.deal_name}
+                    </Link>
                   </>
                 )}
               </p>
@@ -96,8 +102,14 @@ export function Timeline({ entries, showDeal }: { entries: Activity[]; showDeal?
                 <div className={`${styles.followUp} ${entry.done ? styles.followUpDone : ''}`}>
                   <DoneToggle activity={entry} />
                   <CalendarClock size={14} aria-hidden="true" />
-                  <span>Follow up <span className="mono">{formatDateShort(entry.follow_up_date)}</span></span>
-                  {entry.done ? <span className={styles.doneText}>Done</span> : isOverdue(entry.follow_up_date, entry.done, today) && <OverdueBadge />}
+                  <span>
+                    Follow up <span className="mono">{formatDateShort(entry.follow_up_date)}</span>
+                  </span>
+                  {entry.done ? (
+                    <span className={styles.doneText}>Done</span>
+                  ) : (
+                    isOverdue(entry.follow_up_date, entry.done, today) && <OverdueBadge />
+                  )}
                 </div>
               )}
             </div>
@@ -121,11 +133,17 @@ export function Timeline({ entries, showDeal }: { entries: Activity[]; showDeal?
           <Dialog.Content className={`${formStyles.dialog} ${formStyles.small}`} role="alertdialog">
             <div className={formStyles.dialogHead}>
               <Dialog.Title className={formStyles.dialogTitle}>Delete activity</Dialog.Title>
-              <Dialog.Close className={formStyles.close} aria-label="Close"><X size={18} aria-hidden="true" /></Dialog.Close>
+              <Dialog.Close className={formStyles.close} aria-label="Close">
+                <X size={18} aria-hidden="true" />
+              </Dialog.Close>
             </div>
-            <Dialog.Description className={formStyles.message}>Delete this {deleting ? KIND_LABEL[deleting.kind].toLowerCase() : 'activity'}? This can't be undone.</Dialog.Description>
+            <Dialog.Description className={formStyles.message}>
+              Delete this {deleting ? KIND_LABEL[deleting.kind].toLowerCase() : 'activity'}? This can't be undone.
+            </Dialog.Description>
             <div className={formStyles.footer}>
-              <Dialog.Close asChild><Button variant="plain">Cancel</Button></Dialog.Close>
+              <Dialog.Close asChild>
+                <Button variant="plain">Cancel</Button>
+              </Dialog.Close>
               <Button
                 variant="danger"
                 onClick={() => {

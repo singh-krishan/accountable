@@ -1,6 +1,7 @@
 """The dashboard's figures, worked out from the database on every request (spec DB-1 to DB-7)."""
 
 from datetime import date, timedelta
+from typing import TypedDict
 
 from sqlalchemy import Connection, and_, select
 
@@ -13,6 +14,14 @@ from backend.app.services.timeline import entry_query, to_entry
 MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 FUNNEL_STAGES = ("new", "qualified", "proposal", "negotiation", "won")
 UPCOMING_DAYS = 14
+
+
+class FunnelStep(TypedDict):
+    stage: str
+    value: int
+    count: int
+
+
 RECENT_COUNT = 10
 
 
@@ -25,7 +34,9 @@ def months(today: date) -> list[dict]:
     out = []
     for ago in range(11, -1, -1):
         first = months_ago(today, ago, 1)
-        out.append({"month": _month_key(first), "label": MONTH_LABELS[first.month - 1], "revenue": 0, "won": 0, "lost": 0})
+        out.append(
+            {"month": _month_key(first), "label": MONTH_LABELS[first.month - 1], "revenue": 0, "won": 0, "lost": 0}
+        )
     return out
 
 
@@ -65,7 +76,7 @@ def build(conn: Connection, today: date) -> dict:
     # A deal reaches a stage if it is there now or has passed it. Lost deals count up to the
     # stage they were in before Lost; one lost straight from creation counts as New.
     last_open = last_open_stages(conn)
-    funnel = [{"stage": s, "value": 0, "count": 0} for s in FUNNEL_STAGES]
+    funnel: list[FunnelStep] = [{"stage": s, "value": 0, "count": 0} for s in FUNNEL_STAGES]
     for d in all_deals:
         if d["created_at"].date() < start:
             continue
@@ -113,6 +124,3 @@ def build(conn: Connection, today: date) -> dict:
         },
         "recent": recent,
     }
-
-
-

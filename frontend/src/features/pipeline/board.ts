@@ -57,7 +57,10 @@ export function moveCard(deals: Deal[], id: number, stage: StageId, index: numbe
   target.splice(Math.max(0, Math.min(index, target.length)), 0, moved);
   const renumbered = new Map<number, Deal>();
   target.forEach((d, position) => renumbered.set(d.id, { ...d, position }));
-  if (across) column(deals, card.stage).filter((d) => d.id !== id).forEach((d, position) => renumbered.set(d.id, { ...d, position }));
+  if (across)
+    column(deals, card.stage)
+      .filter((d) => d.id !== id)
+      .forEach((d, position) => renumbered.set(d.id, { ...d, position }));
   return deals
     .map((d) => renumbered.get(d.id) ?? d)
     .sort((a, b) => stageOrder(a.stage) - stageOrder(b.stage) || a.position - b.position || a.id - b.id);

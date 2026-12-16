@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   closestCorners,
   getFirstCollision,
@@ -48,7 +48,11 @@ export function PipelinePage() {
       <PageHeader
         title="Pipeline"
         sub="Drag a card to change its stage or its place in a column"
-        actions={<Button variant="primary" onClick={() => setAdding('new')}><Plus size={16} aria-hidden="true" /> Add deal</Button>}
+        actions={
+          <Button variant="primary" onClick={() => setAdding('new')}>
+            <Plus size={16} aria-hidden="true" /> Add deal
+          </Button>
+        }
       />
       <Loaded query={query} label="pipeline">
         {(deals) => <Board deals={deals} onAdd={setAdding} />}
@@ -70,17 +74,22 @@ function Board({ deals, onAdd }: { deals: Deal[]; onAdd: (stage: StageId) => voi
   const [expanded, setExpanded] = useState<Partial<Record<StageId, boolean>>>({});
   const columns = override ?? base;
 
-  // New data (the optimistic move, or a refresh) replaces the drag's own picture of the board.
-  useEffect(() => {
+  // New data (the optimistic move, or a refresh) replaces the drag's own picture of the board,
+  // unless a card is being dragged. Adjusted while rendering, as React recommends for state that follows a prop.
+  const [shownDeals, setShownDeals] = useState(deals);
+  if (deals !== shownDeals) {
+    setShownDeals(deals);
     if (activeId === null) {
       setOverride(null);
       setDroppedId(null);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deals]);
+  }
 
+  // The collision and keyboard handlers run outside render, so they read the columns through a ref.
   const columnsRef = useRef(columns);
-  columnsRef.current = columns;
+  useLayoutEffect(() => {
+    columnsRef.current = columns;
+  }, [columns]);
   const lastOverId = useRef<UniqueIdentifier | null>(null);
   const recentlyMoved = useRef(false);
 
@@ -94,25 +103,22 @@ function Board({ deals, onAdd }: { deals: Deal[]; onAdd: (stage: StageId) => voi
   }, [columns]);
 
   /** The pointer decides first; over a column, aim at its nearest card (after dnd-kit's multi-container example). */
-  const collisionDetection: CollisionDetection = useCallback(
-    (args) => {
-      if (recentlyMoved.current && lastOverId.current != null) return [{ id: lastOverId.current }];
-      const pointer = pointerWithin(args);
-      const hits = pointer.length > 0 ? pointer : rectIntersection(args);
-      let overId = getFirstCollision(hits, 'id');
-      if (overId != null && String(overId).startsWith(COLUMN_PREFIX)) {
-        const items = columnsRef.current[String(overId).slice(COLUMN_PREFIX.length) as StageId];
-        const inside = args.droppableContainers.filter((c) => c.id !== args.active.id && items.includes(Number(c.id)));
-        if (inside.length > 0) overId = closestCorners({ ...args, droppableContainers: inside })[0]?.id ?? overId;
-      }
-      if (overId != null) {
-        lastOverId.current = overId;
-        return [{ id: overId }];
-      }
-      return lastOverId.current != null ? [{ id: lastOverId.current }] : [];
-    },
-    [],
-  );
+  const collisionDetection: CollisionDetection = useCallback((args) => {
+    if (recentlyMoved.current && lastOverId.current != null) return [{ id: lastOverId.current }];
+    const pointer = pointerWithin(args);
+    const hits = pointer.length > 0 ? pointer : rectIntersection(args);
+    let overId = getFirstCollision(hits, 'id');
+    if (overId != null && String(overId).startsWith(COLUMN_PREFIX)) {
+      const items = columnsRef.current[String(overId).slice(COLUMN_PREFIX.length) as StageId];
+      const inside = args.droppableContainers.filter((c) => c.id !== args.active.id && items.includes(Number(c.id)));
+      if (inside.length > 0) overId = closestCorners({ ...args, droppableContainers: inside })[0]?.id ?? overId;
+    }
+    if (overId != null) {
+      lastOverId.current = overId;
+      return [{ id: overId }];
+    }
+    return lastOverId.current != null ? [{ id: lastOverId.current }] : [];
+  }, []);
 
   /**
    * Keyboard moves: up and down move within a column, left and right move to the
@@ -209,8 +215,10 @@ function Board({ deals, onAdd }: { deals: Deal[]; onAdd: (stage: StageId) => voi
   };
   const announcements: Announcements = {
     onDragStart: ({ active }) => `Picked up ${name(active.id)}.`,
-    onDragOver: ({ active, over }) => (over ? `${name(active.id)} is over ${place(over.id)}.` : `${name(active.id)} is not over a column.`),
-    onDragEnd: ({ active, over }) => (over ? `${name(active.id)} dropped in ${place(over.id)}.` : `${name(active.id)} put back.`),
+    onDragOver: ({ active, over }) =>
+      over ? `${name(active.id)} is over ${place(over.id)}.` : `${name(active.id)} is not over a column.`,
+    onDragEnd: ({ active, over }) =>
+      over ? `${name(active.id)} dropped in ${place(over.id)}.` : `${name(active.id)} put back.`,
     onDragCancel: ({ active }) => `Moving ${name(active.id)} was cancelled.`,
   };
 
@@ -220,9 +228,18 @@ function Board({ deals, onAdd }: { deals: Deal[]; onAdd: (stage: StageId) => voi
   return (
     <>
       <div className={styles.summary} aria-label="Open pipeline totals">
-        <div><span>Open deals</span><b data-testid="board-open-count">{totals.count}</b></div>
-        <div><span>Open value</span><b data-testid="board-open-value">{formatMoney(totals.value)}</b></div>
-        <div><span>Expected revenue</span><b data-testid="board-expected">{formatMoney(totals.expected)}</b></div>
+        <div>
+          <span>Open deals</span>
+          <b data-testid="board-open-count">{totals.count}</b>
+        </div>
+        <div>
+          <span>Open value</span>
+          <b data-testid="board-open-value">{formatMoney(totals.value)}</b>
+        </div>
+        <div>
+          <span>Expected revenue</span>
+          <b data-testid="board-expected">{formatMoney(totals.expected)}</b>
+        </div>
       </div>
       <DndContext
         sensors={sensors}
@@ -234,7 +251,8 @@ function Board({ deals, onAdd }: { deals: Deal[]; onAdd: (stage: StageId) => voi
         accessibility={{
           announcements,
           screenReaderInstructions: {
-            draggable: 'To move a deal, press space or enter. Use left and right to change its stage and up and down to change its place, then press space or enter to drop it, or escape to cancel.',
+            draggable:
+              'To move a deal, press space or enter. Use left and right to change its stage and up and down to change its place, then press space or enter to drop it, or escape to cancel.',
           },
         }}
       >

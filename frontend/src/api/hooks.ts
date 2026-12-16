@@ -53,7 +53,9 @@ export type OrganizationInput = { name: string; website: string | null; industry
 
 export const useSaveOrganization = () =>
   useChange(({ id, data }: { id?: number; data: OrganizationInput }) =>
-    id ? api<Organization>(`/organizations/${id}`, { method: 'PATCH', body: data }) : api<Organization>('/organizations', { method: 'POST', body: data }),
+    id
+      ? api<Organization>(`/organizations/${id}`, { method: 'PATCH', body: data })
+      : api<Organization>('/organizations', { method: 'POST', body: data }),
   );
 
 // Contacts --------------------------------------------------------------------------
@@ -70,7 +72,9 @@ export type ContactInput = Pick<Contact, 'name' | 'email' | 'phone' | 'job_title
 
 export const useSaveContact = () =>
   useChange(({ id, data }: { id?: number; data: ContactInput }) =>
-    id ? api<Contact>(`/contacts/${id}`, { method: 'PATCH', body: data }) : api<Contact>('/contacts', { method: 'POST', body: data }),
+    id
+      ? api<Contact>(`/contacts/${id}`, { method: 'PATCH', body: data })
+      : api<Contact>('/contacts', { method: 'POST', body: data }),
   );
 
 // Deals -------------------------------------------------------------------------------
@@ -88,7 +92,9 @@ export type DealInput = Pick<Deal, 'name' | 'organization_id' | 'contact_id' | '
 
 export const useSaveDeal = () =>
   useChange(({ id, data }: { id?: number; data: DealInput }) =>
-    id ? api<Deal>(`/deals/${id}`, { method: 'PATCH', body: data }) : api<Deal>('/deals', { method: 'POST', body: data }),
+    id
+      ? api<Deal>(`/deals/${id}`, { method: 'PATCH', body: data })
+      : api<Deal>('/deals', { method: 'POST', body: data }),
   );
 
 /**
@@ -129,7 +135,9 @@ export type ActivityInput = {
 
 export const useSaveActivity = () =>
   useChange(({ id, data }: { id?: number; data: Partial<ActivityInput> }) =>
-    id ? api<Activity>(`/activities/${id}`, { method: 'PATCH', body: data }) : api<Activity>('/activities', { method: 'POST', body: data }),
+    id
+      ? api<Activity>(`/activities/${id}`, { method: 'PATCH', body: data })
+      : api<Activity>('/activities', { method: 'POST', body: data }),
   );
 
 export const useDeleteActivity = () => useChange((id: number) => api(`/activities/${id}`, { method: 'DELETE' }));

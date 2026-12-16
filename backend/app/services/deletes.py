@@ -76,7 +76,9 @@ def find(conn: Connection, kind: str, record_id: int) -> Doomed:
     if kind != "deal":
         # The confirmation names the deals, most valuable first (spec concern 4).
         rows = conn.execute(
-            select(deals.c.name, deals.c.value).where(deals.c.id.in_(doomed.deal_ids)).order_by(deals.c.value.desc(), deals.c.name)
+            select(deals.c.name, deals.c.value)
+            .where(deals.c.id.in_(doomed.deal_ids))
+            .order_by(deals.c.value.desc(), deals.c.name)
         ).all()
         doomed.deal_value = sum(r.value for r in rows)
         doomed.deal_names = [r.name for r in rows]

@@ -28,19 +28,41 @@ export function OrganizationsPage() {
     () => [
       col.accessor('name', {
         header: 'Name',
-        cell: (c) => <Link className={styles.link} to={`/organizations/${c.row.original.id}`}>{c.getValue()}</Link>,
+        cell: (c) => (
+          <Link className={styles.link} to={`/organizations/${c.row.original.id}`}>
+            {c.getValue()}
+          </Link>
+        ),
       }),
       col.accessor('industry', { header: 'Industry', cell: (c) => c.getValue() ?? '' }),
       col.accessor('website', {
         header: 'Website',
         cell: (c) => {
           const url = c.getValue();
-          return url ? <a className={styles.subLink} href={url} target="_blank" rel="noreferrer">{websiteLabel(url)}</a> : '';
+          return url ? (
+            <a className={styles.subLink} href={url} target="_blank" rel="noreferrer">
+              {websiteLabel(url)}
+            </a>
+          ) : (
+            ''
+          );
         },
       }),
-      col.accessor('contact_count', { header: 'Contacts', meta: { numeric: true }, cell: (c) => <span className="mono">{c.getValue()}</span> }),
-      col.accessor('open_deal_count', { header: 'Open deals', meta: { numeric: true }, cell: (c) => <span className="mono">{c.getValue()}</span> }),
-      col.accessor('open_value', { header: 'Open value', meta: { numeric: true }, cell: (c) => <Money value={c.getValue()} /> }),
+      col.accessor('contact_count', {
+        header: 'Contacts',
+        meta: { numeric: true },
+        cell: (c) => <span className="mono">{c.getValue()}</span>,
+      }),
+      col.accessor('open_deal_count', {
+        header: 'Open deals',
+        meta: { numeric: true },
+        cell: (c) => <span className="mono">{c.getValue()}</span>,
+      }),
+      col.accessor('open_value', {
+        header: 'Open value',
+        meta: { numeric: true },
+        cell: (c) => <Money value={c.getValue()} />,
+      }),
     ],
     [],
   );
@@ -50,7 +72,11 @@ export function OrganizationsPage() {
       <PageHeader
         title="Organizations"
         sub="The companies you do business with"
-        actions={<Button variant="primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" /> Add organization</Button>}
+        actions={
+          <Button variant="primary" onClick={() => setAdding(true)}>
+            <Plus size={16} aria-hidden="true" /> Add organization
+          </Button>
+        }
       />
       <Loaded query={query} label="organizations">
         {(organizations) => (
@@ -70,7 +96,16 @@ export function OrganizationsPage() {
           </Panel>
         )}
       </Loaded>
-      <OrganizationForm open={adding || !!editing} organization={editing} onOpenChange={(open) => { if (!open) { setAdding(false); setEditing(null); } }} />
+      <OrganizationForm
+        open={adding || !!editing}
+        organization={editing}
+        onOpenChange={(open) => {
+          if (!open) {
+            setAdding(false);
+            setEditing(null);
+          }
+        }}
+      />
       <ConfirmDelete kind="organization" id={deleting} onClose={() => setDeleting(null)} />
     </>
   );

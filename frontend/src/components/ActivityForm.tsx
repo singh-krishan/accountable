@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useForm, useWatch, type UseFormRegister, type FieldErrors, type Control } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -44,7 +44,12 @@ function toInput(values: Values) {
   };
 }
 
-function Fields({ register, errors, control, prefix }: {
+function Fields({
+  register,
+  errors,
+  control,
+  prefix,
+}: {
   register: UseFormRegister<Values>;
   errors: FieldErrors<Values>;
   control: Control<Values>;
@@ -63,11 +68,23 @@ function Fields({ register, errors, control, prefix }: {
         ))}
       </fieldset>
       <Field id={`${prefix}-description`} label="What happened" required error={errors.description?.message}>
-        <textarea id={`${prefix}-description`} rows={2} className={fieldClass} aria-invalid={!!errors.description} {...register('description')} />
+        <textarea
+          id={`${prefix}-description`}
+          rows={2}
+          className={fieldClass}
+          aria-invalid={!!errors.description}
+          {...register('description')}
+        />
       </Field>
       <div className={styles.formRow}>
         <Field id={`${prefix}-when`} label="Date" required error={errors.occurred_at?.message}>
-          <input id={`${prefix}-when`} type="datetime-local" className={fieldClass} aria-invalid={!!errors.occurred_at} {...register('occurred_at')} />
+          <input
+            id={`${prefix}-when`}
+            type="datetime-local"
+            className={fieldClass}
+            aria-invalid={!!errors.occurred_at}
+            {...register('occurred_at')}
+          />
         </Field>
         <Field id={`${prefix}-follow-up`} label="Follow-up date">
           <input id={`${prefix}-follow-up`} type="date" className={fieldClass} {...register('follow_up_date')} />
@@ -81,7 +98,14 @@ function Fields({ register, errors, control, prefix }: {
 export function LogActivity({ target }: { target: { contact_id: number } | { deal_id: number } }) {
   const save = useSaveActivity();
   const [summary, setSummary] = useState<string | null>(null);
-  const { register, handleSubmit, reset, setError, control, formState: { errors } } = useForm<Values>({
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setError,
+    control,
+    formState: { errors },
+  } = useForm<Values>({
     resolver: zodResolver(activitySchema),
     defaultValues: fresh(),
   });
@@ -105,39 +129,51 @@ export function LogActivity({ target }: { target: { contact_id: number } | { dea
 
   return (
     <form className={styles.logForm} onSubmit={submit} noValidate aria-label="Log activity">
-      {summary && <p role="alert" className={formStyles.summary}>{summary}</p>}
+      {summary && (
+        <p role="alert" className={formStyles.summary}>
+          {summary}
+        </p>
+      )}
       <Fields register={register} errors={errors} control={control} prefix="log" />
       <div className={styles.logFooter}>
-        <Button type="submit" variant="primary" size="small" disabled={save.isPending}>Log activity</Button>
+        <Button type="submit" variant="primary" size="small" disabled={save.isPending}>
+          Log activity
+        </Button>
       </div>
     </form>
   );
 }
 
-/** Edit an activity in a dialog (spec A-2). */
+/**
+ * Edit an activity in a dialog (spec A-2). The form is mounted only while an activity is open, once per
+ * activity, so it always starts from that activity's values.
+ */
 export function EditActivity({ activity, onClose }: { activity: Activity | null; onClose: () => void }) {
+  return activity ? <EditActivityDialog key={activity.id} activity={activity} onClose={onClose} /> : null;
+}
+
+function EditActivityDialog({ activity, onClose }: { activity: Activity; onClose: () => void }) {
   const save = useSaveActivity();
   const [summary, setSummary] = useState<string | null>(null);
-  const { register, handleSubmit, reset, setError, control, formState: { errors } } = useForm<Values>({
+  const {
+    register,
+    handleSubmit,
+    setError,
+    control,
+    formState: { errors },
+  } = useForm<Values>({
     resolver: zodResolver(activitySchema),
-  });
-
-  useEffect(() => {
-    if (!activity) return;
-    setSummary(null);
-    reset({
+    defaultValues: {
       kind: activity.kind,
       description: activity.description,
       occurred_at: activity.occurred_at.slice(0, 16),
       follow_up_date: activity.follow_up_date ?? '',
       done: activity.done,
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activity?.id]);
+    },
+  });
 
   const submit = handleSubmit(
     (values) => {
-      if (!activity) return;
       save.mutate(
         { id: activity.id, data: toInput(values) },
         {
@@ -153,7 +189,14 @@ export function EditActivity({ activity, onClose }: { activity: Activity | null;
   );
 
   return (
-    <FormDialog open={!!activity} onOpenChange={(open) => !open && onClose()} title="Edit activity" onSubmit={submit} saving={save.isPending} summary={summary}>
+    <FormDialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      title="Edit activity"
+      onSubmit={submit}
+      saving={save.isPending}
+      summary={summary}
+    >
       <Fields register={register} errors={errors} control={control} prefix="edit" />
       <label className={formStyles.checkbox}>
         <input type="checkbox" {...register('done')} /> Follow-up done

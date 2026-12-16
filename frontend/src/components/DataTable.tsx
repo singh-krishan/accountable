@@ -94,18 +94,33 @@ export function DataTable<T>({
             <label className={styles.search}>
               <Search size={16} aria-hidden="true" />
               <span className="visually-hidden">Search {noun}</span>
-              <input type="search" placeholder={`Search ${noun}`} value={query} onChange={(e) => setQuery(e.target.value)} />
+              <input
+                type="search"
+                placeholder={`Search ${noun}`}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
             </label>
           )}
           {toolbar}
         </div>
       )}
       {data.length === 0 ? (
-        <EmptyState action={onAdd && addLabel ? <button type="button" className={styles.addLink} onClick={onAdd}>{addLabel}</button> : undefined}>
+        <EmptyState
+          action={
+            onAdd && addLabel ? (
+              <button type="button" className={styles.addLink} onClick={onAdd}>
+                {addLabel}
+              </button>
+            ) : undefined
+          }
+        >
           {emptyText ?? `No ${noun} yet.`}
         </EmptyState>
       ) : rows.length === 0 ? (
-        <EmptyState>No {noun} match “{query}”.</EmptyState>
+        <EmptyState>
+          No {noun} match “{query}”.
+        </EmptyState>
       ) : (
         <div className={styles.scroll}>
           <table className={styles.table}>
@@ -122,9 +137,19 @@ export function DataTable<T>({
                         aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'}
                       >
                         {header.column.getCanSort() ? (
-                          <button type="button" className={styles.sort} onClick={header.column.getToggleSortingHandler()}>
+                          <button
+                            type="button"
+                            className={styles.sort}
+                            onClick={header.column.getToggleSortingHandler()}
+                          >
                             {flexRender(header.column.columnDef.header, header.getContext())}
-                            {sorted === 'asc' ? <ArrowUp size={13} aria-hidden="true" /> : sorted === 'desc' ? <ArrowDown size={13} aria-hidden="true" /> : <ChevronsUpDown size={13} aria-hidden="true" className={styles.idle} />}
+                            {sorted === 'asc' ? (
+                              <ArrowUp size={13} aria-hidden="true" />
+                            ) : sorted === 'desc' ? (
+                              <ArrowDown size={13} aria-hidden="true" />
+                            ) : (
+                              <ChevronsUpDown size={13} aria-hidden="true" className={styles.idle} />
+                            )}
                           </button>
                         ) : (
                           flexRender(header.column.columnDef.header, header.getContext())
@@ -132,7 +157,11 @@ export function DataTable<T>({
                       </th>
                     );
                   })}
-                  {hasActions && <th className={styles.actionsHead}><span className="visually-hidden">Actions</span></th>}
+                  {hasActions && (
+                    <th className={styles.actionsHead}>
+                      <span className="visually-hidden">Actions</span>
+                    </th>
+                  )}
                 </tr>
               ))}
             </thead>
@@ -159,7 +188,11 @@ export function DataTable<T>({
                         </IconButton>
                       )}
                       {onDelete && (
-                        <IconButton label={`Delete ${rowName(row.original)}`} danger onClick={() => onDelete(row.original)}>
+                        <IconButton
+                          label={`Delete ${rowName(row.original)}`}
+                          danger
+                          onClick={() => onDelete(row.original)}
+                        >
                           <Trash2 size={15} aria-hidden="true" />
                         </IconButton>
                       )}

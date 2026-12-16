@@ -56,7 +56,13 @@ test('a slow drag back and forth across every column stays steady, and Escape ca
   const last = (await columnOf(page, 'lost').boundingBox())!;
   await page.mouse.move(from.x + from.width / 2, from.y + 30);
   await page.mouse.down();
-  for (const x of [last.x + last.width / 2, board.x + 40, from.x + from.width + 20, from.x + from.width - 20, from.x + from.width + 20]) {
+  for (const x of [
+    last.x + last.width / 2,
+    board.x + 40,
+    from.x + from.width + 20,
+    from.x + from.width - 20,
+    from.x + from.width + 20,
+  ]) {
     await page.mouse.move(x, from.y + 60, { steps: 40 });
     await page.waitForTimeout(150);
   }
@@ -102,7 +108,9 @@ test('"Add deal" in a column starts at that stage', async ({ page }) => {
   await dialog(page).getByLabel(/Value/).fill('12000');
   await dialog(page).getByRole('button', { name: 'Save' }).click();
   const column = columnOf(page, 'negotiation');
-  await expect.poll(() => cardNames(column)).toEqual(['Lobby screens', 'Fleet tracking upgrade', 'Guest Wi-Fi refresh']);
+  await expect
+    .poll(() => cardNames(column))
+    .toEqual(['Lobby screens', 'Fleet tracking upgrade', 'Guest Wi-Fi refresh']);
 });
 
 test('Won shows its latest 4, its totals cover all of them, and "Show all" reveals the rest', async ({ page }) => {

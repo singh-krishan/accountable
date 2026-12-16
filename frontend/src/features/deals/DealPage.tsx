@@ -22,7 +22,9 @@ export function DealPage() {
 
   return (
     <>
-      <Link to="/deals" className={styles.eyebrow}><ArrowLeft size={14} aria-hidden="true" /> Deals</Link>
+      <Link to="/deals" className={styles.eyebrow}>
+        <ArrowLeft size={14} aria-hidden="true" /> Deals
+      </Link>
       <Loaded query={query} label="deal">
         {(deal) => (
           <>
@@ -36,12 +38,23 @@ export function DealPage() {
                   </div>
                   <Facts
                     items={[
-                      { label: 'Organization', value: <Link to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link> },
-                      { label: 'Main contact', value: deal.contact_id ? <Link to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link> : null },
+                      {
+                        label: 'Organization',
+                        value: <Link to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link>,
+                      },
+                      {
+                        label: 'Main contact',
+                        value: deal.contact_id ? (
+                          <Link to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link>
+                        ) : null,
+                      },
                       { label: 'Value', value: <Money value={deal.value} /> },
                       { label: 'Probability of close', value: <span className="mono">{deal.probability}%</span> },
                       { label: 'Expected revenue', value: <Money value={deal.expected} /> },
-                      { label: deal.stage === 'won' || deal.stage === 'lost' ? 'Closed' : 'Expected close', value: <DateText value={deal.close_date} /> },
+                      {
+                        label: deal.stage === 'won' || deal.stage === 'lost' ? 'Closed' : 'Expected close',
+                        value: <DateText value={deal.close_date} />,
+                      },
                     ]}
                   />
                   <div className={styles.stageTrack} aria-hidden="true">
@@ -60,12 +73,20 @@ export function DealPage() {
                     ))}
                   </div>
                   <div className={styles.stageLabels} aria-hidden="true">
-                    {STAGES.map((s) => <span key={s.id} className={s.id === deal.stage ? styles.current : undefined}>{s.label}</span>)}
+                    {STAGES.map((s) => (
+                      <span key={s.id} className={s.id === deal.stage ? styles.current : undefined}>
+                        {s.label}
+                      </span>
+                    ))}
                   </div>
                 </div>
                 <div className={styles.actions}>
-                  <Button onClick={() => setEditing(true)}><Pencil size={15} aria-hidden="true" /> Edit</Button>
-                  <Button variant="plain" onClick={() => setDeleting(deal.id)}><Trash2 size={15} aria-hidden="true" /> Delete</Button>
+                  <Button onClick={() => setEditing(true)}>
+                    <Pencil size={15} aria-hidden="true" /> Edit
+                  </Button>
+                  <Button variant="plain" onClick={() => setDeleting(deal.id)}>
+                    <Trash2 size={15} aria-hidden="true" /> Delete
+                  </Button>
                 </div>
               </div>
             </Panel>

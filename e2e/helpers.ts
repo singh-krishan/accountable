@@ -24,7 +24,9 @@ export const confirmDialog = (page: Page) => page.getByRole('alertdialog');
 
 /** The first column (names) of the table's rows, top to bottom. */
 export async function rowNames(table: Locator): Promise<string[]> {
-  return table.locator('tbody tr').evaluateAll((rows) => rows.map((r) => r.querySelector('td')?.textContent?.trim() ?? ''));
+  return table
+    .locator('tbody tr')
+    .evaluateAll((rows) => rows.map((r) => r.querySelector('td')?.textContent?.trim() ?? ''));
 }
 
 /** The table row whose first cell links to `name`. */

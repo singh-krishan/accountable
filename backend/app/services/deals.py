@@ -79,7 +79,7 @@ def create_deal(conn: Connection, data: dict, *, today: date, now: datetime) -> 
     if stage in CLOSED_STAGES and values["close_date"] is None:
         values["close_date"] = today
     others = column_ids(conn, stage)
-    deal_id = conn.execute(insert(deals).values(**values)).inserted_primary_key[0]
+    deal_id = conn.execute(insert(deals).values(**values).returning(deals.c.id)).scalar_one()
     write_positions(conn, [deal_id, *others])
     return deal_id
 
@@ -132,7 +132,9 @@ def move_deal(conn: Connection, deal_id: int, stage: str, index: int, *, today: 
     target.insert(index, deal_id)
 
     if moving_across:
-        conn.execute(update(deals).where(deals.c.id == deal_id).values(**stage_change_fields(stage, today), updated_at=now))
+        conn.execute(
+            update(deals).where(deals.c.id == deal_id).values(**stage_change_fields(stage, today), updated_at=now)
+        )
         record_stage_change(conn, deal_id, old["stage"], stage, now)
     write_positions(conn, target)
     if moving_across:

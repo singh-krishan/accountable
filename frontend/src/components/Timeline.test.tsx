@@ -49,11 +49,15 @@ describe('Timeline', () => {
     renderWithProviders(<Timeline entries={entries} />);
     expect(screen.getByText('Overdue')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('checkbox', { name: 'Mark "Send the quote" done' }));
-    await waitFor(() => expect(calls).toContainEqual({ method: 'PATCH', path: '/api/activities/4', body: { done: true } }));
+    await waitFor(() =>
+      expect(calls).toContainEqual({ method: 'PATCH', path: '/api/activities/4', body: { done: true } }),
+    );
   });
 
   it('says when ticking a follow-up fails', async () => {
-    mockApi({ 'PATCH /api/activities/4': new Response(JSON.stringify({ detail: 'Activity not found.' }), { status: 404 }) });
+    mockApi({
+      'PATCH /api/activities/4': new Response(JSON.stringify({ detail: 'Activity not found.' }), { status: 404 }),
+    });
     renderWithProviders(<Timeline entries={entries} />);
     await userEvent.click(screen.getByRole('checkbox', { name: 'Mark "Send the quote" done' }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Couldn't update the follow-up. Activity not found."));
@@ -61,7 +65,9 @@ describe('Timeline', () => {
   });
 
   it('says when deleting an activity fails', async () => {
-    mockApi({ 'DELETE /api/activities/1': new Response(JSON.stringify({ detail: 'Activity not found.' }), { status: 404 }) });
+    mockApi({
+      'DELETE /api/activities/1': new Response(JSON.stringify({ detail: 'Activity not found.' }), { status: 404 }),
+    });
     renderWithProviders(<Timeline entries={entries} />);
     await userEvent.click(screen.getByRole('button', { name: 'Delete "Oldest note"' }));
     await userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }));

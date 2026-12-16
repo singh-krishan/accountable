@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Body, Request
 from sqlalchemy import insert, select, update
@@ -22,7 +22,10 @@ def _one(conn, contact_id: int) -> dict:
 
 
 def _check_organization(conn, org_id: int | None) -> None:
-    if org_id is not None and conn.execute(select(organizations.c.id).where(organizations.c.id == org_id)).first() is None:
+    if (
+        org_id is not None
+        and conn.execute(select(organizations.c.id).where(organizations.c.id == org_id)).first() is None
+    ):
         raise FieldErrors({"organization_id": "Choose an organization from the list."})
 
 
@@ -37,7 +40,9 @@ def create_contact(request: Request, body: ContactIn) -> dict:
     now = clock.now()
     with transaction(request) as conn:
         _check_organization(conn, body.organization_id)
-        contact_id = conn.execute(insert(contacts).values(**body.model_dump(), created_at=now, updated_at=now)).inserted_primary_key[0]
+        contact_id = conn.execute(
+            insert(contacts).values(**body.model_dump(), created_at=now, updated_at=now).returning(contacts.c.id)
+        ).scalar_one()
         return _one(conn, contact_id)
 
 
@@ -50,7 +55,7 @@ def get_contact(request: Request, contact_id: int) -> dict:
 
 
 @router.patch("/{contact_id}")
-def update_contact(request: Request, contact_id: int, body: dict = Body(...)) -> dict:
+def update_contact(request: Request, contact_id: int, body: Annotated[dict, Body()]) -> dict:
     with transaction(request) as conn:
         current = fetch(conn, contacts, contact_id, "Contact")
         data = ContactIn.model_validate(current | body)

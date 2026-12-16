@@ -27,7 +27,9 @@ export function ContactPage() {
 
   return (
     <>
-      <Link to="/contacts" className={styles.eyebrow}><ArrowLeft size={14} aria-hidden="true" /> Contacts</Link>
+      <Link to="/contacts" className={styles.eyebrow}>
+        <ArrowLeft size={14} aria-hidden="true" /> Contacts
+      </Link>
       <Loaded query={query} label="contact">
         {(contact) => (
           <>
@@ -42,17 +44,28 @@ export function ContactPage() {
                     items={[
                       {
                         label: 'Organization',
-                        value: contact.organization_id ? <Link to={`/organizations/${contact.organization_id}`}>{contact.organization_name}</Link> : 'No organization',
+                        value: contact.organization_id ? (
+                          <Link to={`/organizations/${contact.organization_id}`}>{contact.organization_name}</Link>
+                        ) : (
+                          'No organization'
+                        ),
                       },
                       { label: 'Job title', value: contact.job_title },
-                      { label: 'Email', value: contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : null },
+                      {
+                        label: 'Email',
+                        value: contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : null,
+                      },
                       { label: 'Phone', value: contact.phone ? <span className="mono">{contact.phone}</span> : null },
                     ]}
                   />
                 </div>
                 <div className={styles.actions}>
-                  <Button onClick={() => setEditing(true)}><Pencil size={15} aria-hidden="true" /> Edit</Button>
-                  <Button variant="plain" onClick={() => setDeleting({ kind: 'contact', id: contact.id })}><Trash2 size={15} aria-hidden="true" /> Delete</Button>
+                  <Button onClick={() => setEditing(true)}>
+                    <Pencil size={15} aria-hidden="true" /> Edit
+                  </Button>
+                  <Button variant="plain" onClick={() => setDeleting({ kind: 'contact', id: contact.id })}>
+                    <Trash2 size={15} aria-hidden="true" /> Delete
+                  </Button>
                 </div>
               </div>
             </Panel>
@@ -60,7 +73,13 @@ export function ContactPage() {
               <Panel
                 title="Deals"
                 sub={`Deals where ${contact.name} is the main contact`}
-                actions={contact.organization_id ? <Button size="small" onClick={() => setDealForm({ deal: null })}><Plus size={14} aria-hidden="true" /> Add deal</Button> : undefined}
+                actions={
+                  contact.organization_id ? (
+                    <Button size="small" onClick={() => setDealForm({ deal: null })}>
+                      <Plus size={14} aria-hidden="true" /> Add deal
+                    </Button>
+                  ) : undefined
+                }
               >
                 <DataTable
                   data={contact.deals}

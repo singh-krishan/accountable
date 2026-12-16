@@ -31,14 +31,7 @@ type Values = z.infer<typeof dealSchema>;
 
 const REQUIRED = { name: 'name', organization_id: 'organization', stage: 'stage', value: 'value' } as const;
 
-export function DealForm({
-  open,
-  onOpenChange,
-  deal,
-  stage,
-  organizationId,
-  contactId,
-}: {
+type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   deal?: Deal | null;
@@ -46,33 +39,61 @@ export function DealForm({
   stage?: StageId;
   organizationId?: number;
   contactId?: number;
-}) {
+};
+
+/** The deal's own values, or a new deal's: at the given stage, with that stage's usual probability. */
+function startValues({ deal, stage = 'new', organizationId, contactId }: Props): Values {
+  if (deal) {
+    return {
+      name: deal.name,
+      organization_id: String(deal.organization_id),
+      contact_id: String(deal.contact_id ?? contactId ?? ''),
+      stage: deal.stage,
+      value: String(deal.value),
+      probability: String(deal.probability),
+      close_date: deal.close_date ?? '',
+    };
+  }
+  return {
+    name: '',
+    organization_id: String(organizationId ?? ''),
+    contact_id: String(contactId ?? ''),
+    stage,
+    value: '',
+    probability: String(STAGE[stage].probability),
+    close_date: '',
+  };
+}
+
+/**
+ * The form is mounted only while the dialog is open, once per record, so each opening starts from the
+ * record's values and a background refresh never wipes what's being typed.
+ */
+export function DealForm(props: Props) {
+  const key = [props.deal?.id ?? 'new', props.stage, props.organizationId, props.contactId].join('-');
+  return props.open ? <DealDialog key={key} {...props} /> : null;
+}
+
+function DealDialog(props: Props) {
+  const { open, onOpenChange, deal } = props;
   const save = useSaveDeal();
   const organizations = useOrganizations();
   const contacts = useContacts();
   const [summary, setSummary] = useState<string | null>(null);
-  const { register, handleSubmit, reset, setError, setValue, getValues, control, formState: { errors } } = useForm<Values>({
+  const {
+    register,
+    handleSubmit,
+    setError,
+    setValue,
+    getValues,
+    control,
+    formState: { errors },
+  } = useForm<Values>({
     resolver: zodResolver(dealSchema),
+    defaultValues: startValues(props),
   });
   const orgId = useWatch({ control, name: 'organization_id' });
   const contactValue = useWatch({ control, name: 'contact_id' });
-
-  useEffect(() => {
-    if (!open) return;
-    setSummary(null);
-    const startStage = deal?.stage ?? stage ?? 'new';
-    reset({
-      name: deal?.name ?? '',
-      organization_id: String(deal?.organization_id ?? organizationId ?? ''),
-      contact_id: String(deal?.contact_id ?? contactId ?? ''),
-      stage: startStage,
-      value: deal ? String(deal.value) : '',
-      probability: String(deal?.probability ?? STAGE[startStage].probability),
-      close_date: deal?.close_date ?? '',
-    });
-    // Only when the dialog opens or switches record, so a background refresh never wipes typing.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, deal?.id, stage, organizationId, contactId]);
 
   // The main contact must work at the deal's organization (spec concern 5).
   const orgContacts = useMemo(
@@ -109,7 +130,17 @@ export function DealForm({
             onOpenChange(false);
           },
           onError: (error) =>
-            setSummary(applyServerErrors(error, setError, ['name', 'organization_id', 'contact_id', 'stage', 'value', 'probability', 'close_date'])),
+            setSummary(
+              applyServerErrors(error, setError, [
+                'name',
+                'organization_id',
+                'contact_id',
+                'stage',
+                'value',
+                'probability',
+                'close_date',
+              ]),
+            ),
         },
       );
     },
@@ -117,10 +148,18 @@ export function DealForm({
   );
 
   return (
-    <FormDialog open={open} onOpenChange={onOpenChange} title={deal ? 'Edit deal' : 'Add deal'} onSubmit={submit} saving={save.isPending} summary={summary}>
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={deal ? 'Edit deal' : 'Add deal'}
+      onSubmit={submit}
+      saving={save.isPending}
+      summary={summary}
+      initialFocus="deal-name"
+    >
       <div className={gridClass}>
         <Field id="deal-name" label="Name" required error={errors.name?.message} wide>
-          <input id="deal-name" className={fieldClass} autoFocus aria-invalid={!!errors.name} {...register('name')} />
+          <input id="deal-name" className={fieldClass} aria-invalid={!!errors.name} {...register('name')} />
         </Field>
         <Field id="deal-org" label="Organization" required error={errors.organization_id?.message}>
           {/* Controlled, because the options may arrive after the form opens. */}
@@ -132,13 +171,32 @@ export function DealForm({
             value={orgId ?? ''}
           >
             <option value="">Choose an organization</option>
-            {(organizations.data ?? []).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+            {(organizations.data ?? []).map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.name}
+              </option>
+            ))}
           </select>
         </Field>
-        <Field id="deal-contact" label="Main contact" error={errors.contact_id?.message} hint={orgId ? undefined : 'Choose the organization first'}>
-          <select id="deal-contact" className={fieldClass} disabled={!orgId} {...register('contact_id')} value={contactValue ?? ''}>
+        <Field
+          id="deal-contact"
+          label="Main contact"
+          error={errors.contact_id?.message}
+          hint={orgId ? undefined : 'Choose the organization first'}
+        >
+          <select
+            id="deal-contact"
+            className={fieldClass}
+            disabled={!orgId}
+            {...register('contact_id')}
+            value={contactValue ?? ''}
+          >
             <option value="">No main contact</option>
-            {orgContacts.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            {orgContacts.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
           </select>
         </Field>
         <Field id="deal-stage" label="Stage" required error={errors.stage?.message}>
@@ -152,14 +210,31 @@ export function DealForm({
               setValue('probability', String(STAGE[event.target.value as StageId].probability));
             }}
           >
-            {STAGES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+            {STAGES.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.label}
+              </option>
+            ))}
           </select>
         </Field>
         <Field id="deal-probability" label="Probability of close (%)" error={errors.probability?.message}>
-          <input id="deal-probability" inputMode="numeric" className={fieldClass} aria-invalid={!!errors.probability} {...register('probability')} />
+          <input
+            id="deal-probability"
+            inputMode="numeric"
+            className={fieldClass}
+            aria-invalid={!!errors.probability}
+            {...register('probability')}
+          />
         </Field>
         <Field id="deal-value" label="Value (USD)" required error={errors.value?.message}>
-          <input id="deal-value" inputMode="numeric" className={fieldClass} placeholder="25000" aria-invalid={!!errors.value} {...register('value')} />
+          <input
+            id="deal-value"
+            inputMode="numeric"
+            className={fieldClass}
+            placeholder="25000"
+            aria-invalid={!!errors.value}
+            {...register('value')}
+          />
         </Field>
         <Field id="deal-close" label="Close date" error={errors.close_date?.message}>
           <input id="deal-close" type="date" className={fieldClass} {...register('close_date')} />

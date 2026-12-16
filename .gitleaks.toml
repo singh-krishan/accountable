@@ -1,0 +1,8 @@
+# gitleaks scans the working folder and the git history with its default rules.
+# The git-ignored .env holds local secrets on purpose, so it is allowed. Nothing else is.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "The local secrets file, which git ignores"
+paths = ['''(^|/)\.env$''']

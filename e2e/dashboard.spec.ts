@@ -53,7 +53,10 @@ test('a new overdue follow-up shows on the dashboard', async ({ page }) => {
   await expect(page.getByRole('list', { name: 'Timeline' })).toContainText('Nora wanted the clinic case study.');
 
   await goTo(page, 'Dashboard');
-  const item = page.getByRole('list', { name: 'Follow-ups' }).getByRole('listitem').filter({ hasText: 'Nora wanted the clinic case study.' });
+  const item = page
+    .getByRole('list', { name: 'Follow-ups' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Nora wanted the clinic case study.' });
   await expect(item.getByText('Overdue')).toBeVisible();
   await expect(item).toContainText(shortDate(due));
   await expect(item.getByRole('link', { name: 'Nora Quinn' })).toBeVisible();

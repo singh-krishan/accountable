@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatDateLong, formatDateShort, formatDateTime, formatMoney, formatMoneyShort, formatRelative, parseLocal } from './format';
+import {
+  formatDate,
+  formatDateLong,
+  formatDateShort,
+  formatDateTime,
+  formatMoney,
+  formatMoneyShort,
+  formatRelative,
+  parseLocal,
+} from './format';
 
 describe('money', () => {
   it('always shows the currency', () => {

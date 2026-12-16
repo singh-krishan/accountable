@@ -4,7 +4,12 @@ import { OPEN_STAGES, STAGE, STAGES, stageOrder } from './stages';
 describe('stages', () => {
   it('are in pipeline order with the usual probabilities', () => {
     expect(STAGES.map((s) => [s.id, s.probability])).toEqual([
-      ['new', 10], ['qualified', 25], ['proposal', 50], ['negotiation', 75], ['won', 100], ['lost', 0],
+      ['new', 10],
+      ['qualified', 25],
+      ['proposal', 50],
+      ['negotiation', 75],
+      ['won', 100],
+      ['lost', 0],
     ]);
     expect(OPEN_STAGES).toEqual(['new', 'qualified', 'proposal', 'negotiation']);
     expect(stageOrder('won')).toBe(4);

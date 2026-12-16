@@ -9,12 +9,27 @@
     "dev": "node scripts/check-setup.mjs && uv sync --quiet && concurrently --kill-others --names api,web --prefix-colors cyan,green \"uv run uvicorn backend.app.main:create_app --factory --port 8000\" \"npm --workspace frontend run dev\"",
     "seed": "uv run python -m backend.app.seed",
     "test": "node scripts/test-all.mjs",
-    "test:backend": "uv run pytest",
+    "test:backend": "uv run pytest --cov",
     "test:frontend": "npm --workspace frontend run test",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check": "node scripts/check.mjs",
+    "check:quick": "node scripts/check.mjs --quick",
+    "format": "npm run format:frontend && uv run ruff format",
+    "format:frontend": "prettier --write frontend e2e scripts playwright.config.ts eslint.config.mjs package.json .prettierrc.json",
+    "format:check:frontend": "prettier --check frontend e2e scripts playwright.config.ts eslint.config.mjs package.json .prettierrc.json",
+    "lint": "eslint .",
+    "secrets": "gitleaks dir . --config .gitleaks.toml --no-banner --redact && gitleaks git . --config .gitleaks.toml --no-banner --redact"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.65.2",
-    "concurrently": "^9.2.0"
+    "concurrently": "^9.2.0",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript-eslint": "^8.76.0"
   }
 }

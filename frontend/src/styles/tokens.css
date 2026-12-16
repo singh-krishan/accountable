@@ -1,28 +1,28 @@
 /* Brand tokens: see .claude/skills/brand/SKILL.md and docs/spec.md section 3.6. */
 :root {
-  --bg: #F0F4F5;
-  --panel: #FFFFFF;
-  --ink: #073B4C;
+  --bg: #f0f4f5;
+  --panel: #ffffff;
+  --ink: #073b4c;
   /* 0.72 keeps small muted text at 4.9:1 or better on panels and the page (WCAG AA). */
   --ink-muted: rgb(7 59 76 / 0.72);
   --line: rgb(7 59 76 / 0.08);
   --hover: rgb(7 59 76 / 0.035);
 
-  --primary: #06D6A0;
-  --primary-ink: #047A5C;
-  --secondary: #FFC145;
-  --secondary-ink: #8A6100;
-  --tertiary: #F78C6B;
-  --info: #118AB2;
+  --primary: #06d6a0;
+  --primary-ink: #047a5c;
+  --secondary: #ffc145;
+  --secondary-ink: #8a6100;
+  --tertiary: #f78c6b;
+  --info: #118ab2;
   /* Cerulean deepened for text and for fills behind white text (5.4:1). */
-  --info-ink: #0E7396;
-  --alert: #EF476F;
-  --alert-ink: #C42650;
+  --info-ink: #0e7396;
+  --alert: #ef476f;
+  --alert-ink: #c42650;
   /* Raspberry deepened for fills behind white text (4.5:1). */
-  --alert-strong: #D63A60;
-  --muted: #CDD8DB;
-  --sidebar: #073B4C;
-  --sidebar-ink: #CDD8DB;
+  --alert-strong: #d63a60;
+  --muted: #cdd8db;
+  --sidebar: #073b4c;
+  --sidebar-ink: #cdd8db;
 
   --radius-panel: 16px;
   --radius-card: 12px;

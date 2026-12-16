@@ -61,7 +61,7 @@ def test_an_activity_belongs_to_exactly_one_contact_or_deal(conn, parents):
     deal = f.deal(conn, organization_id=org)
     values = {"contact_id": contact, "deal_id": deal} if parents == "both" else parents
     with pytest.raises(IntegrityError):
-        f.activity(conn, **values)
+        f.activity(conn, contact_id=values["contact_id"], deal_id=values["deal_id"])
 
 
 def test_stage_changes_need_a_deal(conn):

@@ -6,8 +6,26 @@ import { mockApi, renderWithProviders } from '../../test/utils';
 import { ContactForm } from './ContactForm';
 
 const organizations = [
-  { id: 1, name: 'Northwind', website: null, industry: null, notes: null, contact_count: 0, open_deal_count: 0, open_value: 0 },
-  { id: 2, name: 'Fabrikam', website: null, industry: null, notes: null, contact_count: 0, open_deal_count: 0, open_value: 0 },
+  {
+    id: 1,
+    name: 'Northwind',
+    website: null,
+    industry: null,
+    notes: null,
+    contact_count: 0,
+    open_deal_count: 0,
+    open_value: 0,
+  },
+  {
+    id: 2,
+    name: 'Fabrikam',
+    website: null,
+    industry: null,
+    notes: null,
+    contact_count: 0,
+    open_deal_count: 0,
+    open_value: 0,
+  },
 ];
 
 describe('ContactForm', () => {
@@ -40,20 +58,30 @@ describe('ContactForm', () => {
 
   it('starts with the given organization and saves it', async () => {
     const onOpenChange = vi.fn();
-    const calls = mockApi({ 'GET /api/organizations': organizations, 'POST /api/contacts': { id: 5, name: 'Dana Okafor' } });
+    const calls = mockApi({
+      'GET /api/organizations': organizations,
+      'POST /api/contacts': { id: 5, name: 'Dana Okafor' },
+    });
     renderWithProviders(<ContactForm open onOpenChange={onOpenChange} organizationId={1} />);
     await screen.findByRole('option', { name: 'Northwind' });
     expect(screen.getByLabelText('Organization')).toHaveValue('1');
     await userEvent.type(screen.getByLabelText(/^Name/), 'Dana Okafor');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
-    expect(calls.find((c) => c.method === 'POST')!.body).toMatchObject({ name: 'Dana Okafor', organization_id: 1, status: 'lead' });
+    expect(calls.find((c) => c.method === 'POST')!.body).toMatchObject({
+      name: 'Dana Okafor',
+      organization_id: 1,
+      status: 'lead',
+    });
   });
 
   it('shows the server’s field errors from a 422 (F-3)', async () => {
     mockApi({
       'GET /api/organizations': organizations,
-      'POST /api/contacts': new Response(JSON.stringify({ errors: { email: 'Enter an email address, such as name@example.com.' } }), { status: 422 }),
+      'POST /api/contacts': new Response(
+        JSON.stringify({ errors: { email: 'Enter an email address, such as name@example.com.' } }),
+        { status: 422 },
+      ),
     });
     renderWithProviders(<ContactForm open onOpenChange={() => {}} />);
     await userEvent.type(screen.getByLabelText(/^Name/), 'Dana');

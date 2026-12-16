@@ -1,5 +1,8 @@
 """Errors the services raise, and how the API reports them."""
 
+from collections.abc import Mapping, Sequence
+from typing import Any
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -60,14 +63,20 @@ def _message(err: dict) -> str:
         return f"{label} must be {limit['le']} or less."
     if kind in {"int_parsing", "int_from_float", "int_type"}:
         return f"{label} must be a whole number."
-    if kind in {"date_from_datetime_parsing", "date_parsing", "date_type", "datetime_from_date_parsing", "datetime_parsing"}:
+    if kind in {
+        "date_from_datetime_parsing",
+        "date_parsing",
+        "date_type",
+        "datetime_from_date_parsing",
+        "datetime_parsing",
+    }:
         return f"{label} must be a date."
     if kind == "literal_error" or kind == "enum":
         return f"Choose a {label.lower()} from the list."
     return err.get("msg", "This value is not valid.")
 
 
-def errors_from_pydantic(errors: list[dict]) -> dict[str, str]:
+def errors_from_pydantic(errors: Sequence[Mapping[str, Any]]) -> dict[str, str]:
     out: dict[str, str] = {}
     for err in errors:
         loc = [p for p in err.get("loc", ()) if p != "body"]

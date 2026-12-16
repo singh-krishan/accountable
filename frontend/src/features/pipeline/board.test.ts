@@ -17,7 +17,16 @@ const board: Deal[] = [
   deal({ id: 1, stage: 'new', position: 0, value: 10000, probability: 10, expected: 1000 }),
   deal({ id: 2, stage: 'new', position: 1, value: 20000, probability: 10, expected: 2000 }),
   deal({ id: 3, stage: 'new', position: 2, value: 30000, probability: 10, expected: 3000 }),
-  deal({ id: 4, stage: 'proposal', position: 0, value: 40000, probability: 50, expected: 20000, close_date: '2026-12-01', late: true }),
+  deal({
+    id: 4,
+    stage: 'proposal',
+    position: 0,
+    value: 40000,
+    probability: 50,
+    expected: 20000,
+    close_date: '2026-12-01',
+    late: true,
+  }),
   deal({ id: 5, stage: 'won', position: 0, value: 50000, probability: 100, expected: 50000, close_date: '2026-11-01' }),
 ];
 
@@ -43,12 +52,22 @@ describe('moveCard', () => {
   it('Won takes the card on top with today as its close date, and clears late', () => {
     const after = moveCard(board, 4, 'won', 5, TODAY);
     expect(ids(after, 'won')).toEqual([4, 5]);
-    expect(after.find((d) => d.id === 4)).toMatchObject({ probability: 100, expected: 40000, close_date: TODAY, late: false });
+    expect(after.find((d) => d.id === 4)).toMatchObject({
+      probability: 100,
+      expected: 40000,
+      close_date: TODAY,
+      late: false,
+    });
   });
 
   it('Lost sets probability 0', () => {
     const after = moveCard(board, 2, 'lost', 0, TODAY);
-    expect(after.find((d) => d.id === 2)).toMatchObject({ stage: 'lost', probability: 0, expected: 0, close_date: TODAY });
+    expect(after.find((d) => d.id === 2)).toMatchObject({
+      stage: 'lost',
+      probability: 0,
+      expected: 0,
+      close_date: TODAY,
+    });
   });
 
   it('recalculates column and board totals straight away (P-4)', () => {
@@ -100,7 +119,9 @@ describe('useMoveDeal', () => {
     mockApi({ 'POST /api/deals/1/move': () => new Promise<Response>((r) => (release = r)), 'GET /api/deals': board });
     const { client, result } = setup();
     act(() => result.current.mutate({ id: 1, stage: 'qualified', index: 0 }));
-    await waitFor(() => expect(client.getQueryData<Deal[]>(keys.deals)!.find((d) => d.id === 1)!.stage).toBe('qualified'));
+    await waitFor(() =>
+      expect(client.getQueryData<Deal[]>(keys.deals)!.find((d) => d.id === 1)!.stage).toBe('qualified'),
+    );
     release(new Response('{}', { status: 200 }));
   });
 
@@ -112,6 +133,8 @@ describe('useMoveDeal', () => {
     act(() => result.current.mutate({ id: 1, stage: 'won', index: 0 }));
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(client.getQueryData<Deal[]>(keys.deals)).toEqual(board);
-    expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/^Couldn't move .+, so it's back where it was\. Deal not found\.$/));
+    expect(toast.error).toHaveBeenCalledWith(
+      expect.stringMatching(/^Couldn't move .+, so it's back where it was\. Deal not found\.$/),
+    );
   });
 });

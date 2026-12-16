@@ -45,6 +45,7 @@ def test_reordering_is_not_a_stage_change(conn):
     assert row["stage"] == "proposal"
     assert f.count(conn, deals) == 2
     from backend.app.db import activities
+
     assert f.count(conn, activities) == 0
 
 

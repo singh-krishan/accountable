@@ -14,7 +14,11 @@ test('add a deal: required fields, stage sets the probability, contacts follow t
 
   await form.getByLabel(/^Name/).fill('Kiosk rollout');
   await form.getByLabel('Organization').selectOption('Juniper Retail Group');
-  await expect(form.getByLabel('Main contact').locator('option')).toHaveText(['No main contact', 'Chloe Martin', 'Marcus Bell']);
+  await expect(form.getByLabel('Main contact').locator('option')).toHaveText([
+    'No main contact',
+    'Chloe Martin',
+    'Marcus Bell',
+  ]);
   await form.getByLabel('Main contact').selectOption('Marcus Bell');
   await expect(form.getByLabel(/Probability/)).toHaveValue('10');
   await form.getByLabel('Stage').selectOption('Proposal');
@@ -63,7 +67,9 @@ test('edit the stage on the deal page, then delete the deal', async ({ page }) =
   await expect(details.getByText('Negotiation', { exact: true }).first()).toBeVisible();
   await expect(details).toContainText('75%');
   await expect(details).toContainText('$23,250 USD');
-  await expect(page.getByRole('list', { name: 'Timeline' }).getByText('Moved from Proposal to Negotiation')).toBeAttached();
+  await expect(
+    page.getByRole('list', { name: 'Timeline' }).getByText('Moved from Proposal to Negotiation'),
+  ).toBeAttached();
 
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(confirmDialog(page)).toContainText('Delete Developer seats renewal?');

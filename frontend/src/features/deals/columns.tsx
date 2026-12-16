@@ -11,13 +11,21 @@ export function dealColumns({ showOrganization = true, showContact = true, compa
   return [
     col.accessor('name', {
       header: 'Name',
-      cell: (c) => <Link className={styles.link} to={`/deals/${c.row.original.id}`}>{c.getValue()}</Link>,
+      cell: (c) => (
+        <Link className={styles.link} to={`/deals/${c.row.original.id}`}>
+          {c.getValue()}
+        </Link>
+      ),
     }),
     ...(showOrganization
       ? [
           col.accessor('organization_name', {
             header: 'Organization',
-            cell: (c) => <Link className={styles.subLink} to={`/organizations/${c.row.original.organization_id}`}>{c.getValue()}</Link>,
+            cell: (c) => (
+              <Link className={styles.subLink} to={`/organizations/${c.row.original.organization_id}`}>
+                {c.getValue()}
+              </Link>
+            ),
           }),
         ]
       : []),
@@ -27,7 +35,13 @@ export function dealColumns({ showOrganization = true, showContact = true, compa
             header: 'Main contact',
             cell: (c) => {
               const id = c.row.original.contact_id;
-              return id ? <Link className={styles.subLink} to={`/contacts/${id}`}>{c.getValue()}</Link> : '';
+              return id ? (
+                <Link className={styles.subLink} to={`/contacts/${id}`}>
+                  {c.getValue()}
+                </Link>
+              ) : (
+                ''
+              );
             },
           }),
         ]
@@ -42,8 +56,16 @@ export function dealColumns({ showOrganization = true, showContact = true, compa
     ...(compact
       ? []
       : [
-          col.accessor('probability', { header: 'Probability', meta: { numeric: true }, cell: (c) => <span className="mono">{c.getValue()}%</span> }),
-          col.accessor('expected', { header: 'Expected', meta: { numeric: true }, cell: (c) => <Money value={c.getValue()} /> }),
+          col.accessor('probability', {
+            header: 'Probability',
+            meta: { numeric: true },
+            cell: (c) => <span className="mono">{c.getValue()}%</span>,
+          }),
+          col.accessor('expected', {
+            header: 'Expected',
+            meta: { numeric: true },
+            cell: (c) => <Money value={c.getValue()} />,
+          }),
         ]),
     col.accessor('close_date', {
       header: 'Close date',

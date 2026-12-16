@@ -30,7 +30,8 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
     }
     const detail = typeof payload.detail === 'string' ? payload.detail : undefined;
     const message =
-      detail ?? (payload.errors ? 'Some fields need attention.' : `Something went wrong (${response.status}). Please try again.`);
+      detail ??
+      (payload.errors ? 'Some fields need attention.' : `Something went wrong (${response.status}). Please try again.`);
     throw new ApiError(message, response.status, payload.errors ?? {});
   }
   return (await response.json()) as T;

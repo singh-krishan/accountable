@@ -21,7 +21,11 @@ export function DealsPage() {
       <PageHeader
         title="Deals"
         sub="Potential sales, with their stage, value and close date"
-        actions={<Button variant="primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" /> Add deal</Button>}
+        actions={
+          <Button variant="primary" onClick={() => setAdding(true)}>
+            <Plus size={16} aria-hidden="true" /> Add deal
+          </Button>
+        }
       />
       <Loaded query={query} label="deals">
         {(deals) => (
@@ -41,7 +45,16 @@ export function DealsPage() {
           </Panel>
         )}
       </Loaded>
-      <DealForm open={adding || !!editing} deal={editing} onOpenChange={(open) => { if (!open) { setAdding(false); setEditing(null); } }} />
+      <DealForm
+        open={adding || !!editing}
+        deal={editing}
+        onOpenChange={(open) => {
+          if (!open) {
+            setAdding(false);
+            setEditing(null);
+          }
+        }}
+      />
       <ConfirmDelete kind="deal" id={deleting} onClose={() => setDeleting(null)} />
     </>
   );

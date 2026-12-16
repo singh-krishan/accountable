@@ -54,7 +54,11 @@ export function RevenueLineChart({ months }: { months: Months }) {
   const peak = values.indexOf(Math.max(...values));
   const last = values.length - 1;
   return (
-    <div className={styles.chart} role="img" aria-label={`Revenue won by month: ${months.map((m) => `${m.label} ${formatMoney(m.revenue)}`).join(', ')}`}>
+    <div
+      className={styles.chart}
+      role="img"
+      aria-label={`Revenue won by month: ${months.map((m) => `${m.label} ${formatMoney(m.revenue)}`).join(', ')}`}
+    >
       <ResponsiveContainer width="100%" height={270}>
         <AreaChart data={months} margin={{ top: 24, right: 16, bottom: 0, left: 0 }}>
           <defs>
@@ -76,7 +80,15 @@ export function RevenueLineChart({ months }: { months: Months }) {
             fill="url(#revenueFill)"
             dot={({ cx, cy, index }) => (
               // The current month is a solid dot, as in mockup A; the others are hollow.
-              <circle key={index} cx={cx} cy={cy} r={index === last ? 4.5 : 3.5} fill={index === last ? '#06D6A0' : '#fff'} stroke="#06D6A0" strokeWidth={2} />
+              <circle
+                key={index}
+                cx={cx}
+                cy={cy}
+                r={index === last ? 4.5 : 3.5}
+                fill={index === last ? '#06D6A0' : '#fff'}
+                stroke="#06D6A0"
+                strokeWidth={2}
+              />
             )}
             activeDot={{ r: 5, fill: '#06D6A0', stroke: '#fff', strokeWidth: 2 }}
             isAnimationActive={false}
@@ -107,11 +119,22 @@ export function RevenueLineChart({ months }: { months: Months }) {
 export function WonLostBarChart({ months }: { months: Months }) {
   const max = Math.max(1, ...months.flatMap((m) => [m.won, m.lost]));
   return (
-    <div className={styles.chart} role="img" aria-label={`Deals won and lost by month: ${months.map((m) => `${m.label} ${m.won} won, ${m.lost} lost`).join('; ')}`}>
+    <div
+      className={styles.chart}
+      role="img"
+      aria-label={`Deals won and lost by month: ${months.map((m) => `${m.label} ${m.won} won, ${m.lost} lost`).join('; ')}`}
+    >
       <ResponsiveContainer width="100%" height={270}>
         <BarChart data={months} margin={{ top: 8, right: 4, bottom: 0, left: -16 }} barGap={2} barCategoryGap="22%">
           <CartesianGrid vertical={false} stroke={GRID} strokeDasharray="2 4" />
-          <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: GRID }} tick={AXIS} tickFormatter={(l: string) => l[0]} interval={0} />
+          <XAxis
+            dataKey="label"
+            tickLine={false}
+            axisLine={{ stroke: GRID }}
+            tick={AXIS}
+            tickFormatter={(l: string) => l[0]}
+            interval={0}
+          />
           <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={AXIS} domain={[0, max + 1]} />
           <Tooltip content={CountTooltip} cursor={{ fill: 'rgb(7 59 76 / 0.04)' }} />
           <Legend
@@ -124,8 +147,22 @@ export function WonLostBarChart({ months }: { months: Months }) {
             wrapperStyle={{ left: 0, paddingLeft: 0 }}
             formatter={(value) => <span style={{ color: INK_MUTED, fontSize: 12.5 }}>{value}</span>}
           />
-          <Bar dataKey="won" name="Won" fill="#06D6A0" radius={[4, 4, 0, 0]} maxBarSize={12} isAnimationActive={false} />
-          <Bar dataKey="lost" name="Lost" fill="#CDD8DB" radius={[4, 4, 0, 0]} maxBarSize={12} isAnimationActive={false} />
+          <Bar
+            dataKey="won"
+            name="Won"
+            fill="#06D6A0"
+            radius={[4, 4, 0, 0]}
+            maxBarSize={12}
+            isAnimationActive={false}
+          />
+          <Bar
+            dataKey="lost"
+            name="Lost"
+            fill="#CDD8DB"
+            radius={[4, 4, 0, 0]}
+            maxBarSize={12}
+            isAnimationActive={false}
+          />
         </BarChart>
       </ResponsiveContainer>
     </div>

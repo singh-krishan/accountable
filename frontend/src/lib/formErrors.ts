@@ -15,7 +15,11 @@ export function invalidSummary<T extends FieldValues>(
 }
 
 /** Show the backend's 422 messages on their fields. Returns the summary to show. */
-export function applyServerErrors<T extends FieldValues>(error: unknown, setError: UseFormSetError<T>, fields: (keyof T)[]): string {
+export function applyServerErrors<T extends FieldValues>(
+  error: unknown,
+  setError: UseFormSetError<T>,
+  fields: (keyof T)[],
+): string {
   if (error instanceof ApiError) {
     for (const [field, message] of Object.entries(error.fieldErrors)) {
       if ((fields as string[]).includes(field)) setError(field as Path<T>, { type: 'server', message });

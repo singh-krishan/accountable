@@ -45,11 +45,15 @@ test('edit and delete an activity; stage changes cannot be edited', async ({ pag
   const timeline = page.getByRole('list', { name: 'Timeline' });
 
   await page.getByRole('button', { name: 'Edit "Walked Dana through the van install plan."' }).click();
-  await dialog(page).getByLabel(/What happened/).fill('Walked Dana through the van install plan and the training days.');
+  await dialog(page)
+    .getByLabel(/What happened/)
+    .fill('Walked Dana through the van install plan and the training days.');
   await dialog(page).getByRole('button', { name: 'Save' }).click();
   await expect(timeline).toContainText('Walked Dana through the van install plan and the training days.');
 
-  await page.getByRole('button', { name: 'Delete "Walked Dana through the van install plan and the training days."' }).click();
+  await page
+    .getByRole('button', { name: 'Delete "Walked Dana through the van install plan and the training days."' })
+    .click();
   await expect(confirmDialog(page)).toContainText("Delete this call? This can't be undone.");
   await confirmDialog(page).getByRole('button', { name: 'Delete' }).click();
   await expect(timeline).not.toContainText('Walked Dana through');
@@ -77,5 +81,7 @@ test('a contact’s own activity can be logged from their page', async ({ page }
   await form.getByText('Email', { exact: true }).click();
   await form.getByLabel(/What happened/).fill('Sent Jonah our partner terms.');
   await form.getByRole('button', { name: 'Log activity' }).click();
-  await expect(page.getByRole('list', { name: 'Timeline' }).getByRole('listitem').first()).toContainText('Sent Jonah our partner terms.');
+  await expect(page.getByRole('list', { name: 'Timeline' }).getByRole('listitem').first()).toContainText(
+    'Sent Jonah our partner terms.',
+  );
 });

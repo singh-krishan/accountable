@@ -16,6 +16,7 @@ def ids(engine):
 
 # Organizations ------------------------------------------------------------------
 
+
 def test_organizations_crud(client, ids):
     listed = client.get("/api/organizations").json()
     assert listed[0] | {} == listed[0] and listed[0]["contact_count"] == 1
@@ -56,6 +57,7 @@ def test_organization_delete_impact_and_delete(client, ids):
 
 # Contacts -------------------------------------------------------------------------
 
+
 def test_contacts_list_filter_and_detail(client, ids):
     everyone = client.get("/api/contacts").json()
     assert [c["name"] for c in everyone] == ["Ada", "Lee"]
@@ -70,9 +72,13 @@ def test_contact_create_update_and_validation(client, ids):
     res = client.post("/api/contacts", json={"name": "", "email": "nope"})
     assert res.status_code == 422
     assert set(res.json()["errors"]) == {"name", "email"}
-    created = client.post("/api/contacts", json={"name": "Max", "organization_id": ids["acme"], "status": "qualified"}).json()
+    created = client.post(
+        "/api/contacts", json={"name": "Max", "organization_id": ids["acme"], "status": "qualified"}
+    ).json()
     assert created["organization_name"] == "Acme"
-    updated = client.patch(f"/api/contacts/{created['id']}", json={"status": "customer", "organization_id": None}).json()
+    updated = client.patch(
+        f"/api/contacts/{created['id']}", json={"status": "customer", "organization_id": None}
+    ).json()
     assert updated["status"] == "customer" and updated["organization_id"] is None
     assert client.post("/api/contacts", json={"name": "Ghost", "organization_id": 999}).status_code == 422
 
@@ -110,6 +116,7 @@ def test_contact_timeline_and_delete(client, ids):
 
 # Deals ------------------------------------------------------------------------------
 
+
 def test_deals_list_has_names_expected_and_late(client, ids):
     deal = client.get("/api/deals").json()[0]
     assert deal["organization_name"] == "Acme" and deal["contact_name"] == "Ada"
@@ -125,7 +132,10 @@ def test_deal_needs_its_required_fields(client):
 def test_deal_value_and_probability_limits(client, ids):
     base = {"name": "X", "organization_id": ids["acme"], "stage": "new"}
     assert client.post("/api/deals", json=base | {"value": -1}).json()["errors"]["value"] == "Value must be 0 or more."
-    assert client.post("/api/deals", json=base | {"value": 1.5}).json()["errors"]["value"] == "Value must be a whole number."
+    assert (
+        client.post("/api/deals", json=base | {"value": 1.5}).json()["errors"]["value"]
+        == "Value must be a whole number."
+    )
     res = client.post("/api/deals", json=base | {"value": 1, "probability": 101})
     assert res.json()["errors"]["probability"] == "Probability must be between 0 and 100."
 
@@ -139,7 +149,9 @@ def test_deal_stage_change_through_the_form(client, ids):
 
 def test_deal_form_resends_unchanged_fields_without_side_effects(client, ids):
     current = client.get(f"/api/deals/{ids['deal']}").json()
-    form = {k: current[k] for k in ("name", "organization_id", "contact_id", "stage", "value", "probability", "close_date")}
+    form = {
+        k: current[k] for k in ("name", "organization_id", "contact_id", "stage", "value", "probability", "close_date")
+    }
     assert client.patch(f"/api/deals/{ids['deal']}", json=form | {"name": "Renamed"}).json()["name"] == "Renamed"
     assert client.get(f"/api/deals/{ids['deal']}/timeline").json()[0]["kind"] == "note"
 
@@ -161,9 +173,15 @@ def test_deal_delete(client, ids):
 
 # Activities -------------------------------------------------------------------------
 
+
 def test_activity_create_edit_and_delete(client, ids):
-    body = {"kind": "call", "contact_id": ids["ada"], "description": "Rang Ada", "occurred_at": "2026-12-07T08:30",
-            "follow_up_date": "2026-12-10"}
+    body = {
+        "kind": "call",
+        "contact_id": ids["ada"],
+        "description": "Rang Ada",
+        "occurred_at": "2026-12-07T08:30",
+        "follow_up_date": "2026-12-10",
+    }
     created = client.post("/api/activities", json=body)
     assert created.status_code == 201
     activity = created.json()
@@ -195,11 +213,18 @@ def test_stage_changes_cannot_be_edited_or_deleted(client, ids):
 
 # Missing records ----------------------------------------------------------------------
 
+
 @pytest.mark.parametrize(
     "method, url",
-    [("get", "/api/organizations/999"), ("get", "/api/contacts/999"), ("get", "/api/deals/999"),
-     ("patch", "/api/deals/999"), ("delete", "/api/contacts/999"), ("get", "/api/deals/999/timeline"),
-     ("delete", "/api/activities/999")],
+    [
+        ("get", "/api/organizations/999"),
+        ("get", "/api/contacts/999"),
+        ("get", "/api/deals/999"),
+        ("patch", "/api/deals/999"),
+        ("delete", "/api/contacts/999"),
+        ("get", "/api/deals/999/timeline"),
+        ("delete", "/api/activities/999"),
+    ],
 )
 def test_missing_records_give_404(client, method, url):
     kwargs = {"json": {}} if method == "patch" else {}

@@ -15,12 +15,19 @@ export function AppShell() {
     <div className={styles.app}>
       <aside className={styles.sidebar}>
         <div className={styles.brand}>
-          <span className={styles.mark} aria-hidden="true">A</span>
+          <span className={styles.mark} aria-hidden="true">
+            A
+          </span>
           Accountable
         </div>
         <nav aria-label="Main">
           {NAV.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end} className={({ isActive }) => (isActive ? `${styles.link} ${styles.active}` : styles.link)}>
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              className={({ isActive }) => (isActive ? `${styles.link} ${styles.active}` : styles.link)}
+            >
               <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
               <span>{label}</span>
             </NavLink>

@@ -12,14 +12,22 @@ const people = [
   contact({ id: 4, name: 'Grace Liu', status: 'qualified' }),
 ];
 
-const names = () => within(screen.getByRole('table')).queryAllByRole('link').map((a) => a.textContent).filter((t) => people.some((p) => p.name === t));
+const names = () =>
+  within(screen.getByRole('table'))
+    .queryAllByRole('link')
+    .map((a) => a.textContent)
+    .filter((t) => people.some((p) => p.name === t));
 
 describe('ContactsPage', () => {
   it('shows a tab per status with its count (C-1)', async () => {
     mockApi({ 'GET /api/contacts': people });
     renderWithProviders(<ContactsPage />);
     const tabs = await screen.findByRole('tablist', { name: 'Filter by status' });
-    expect(within(tabs).getAllByRole('tab').map((t) => t.textContent)).toEqual(['All 4', 'Lead 2', 'Qualified 1', 'Customer 1']);
+    expect(
+      within(tabs)
+        .getAllByRole('tab')
+        .map((t) => t.textContent),
+    ).toEqual(['All 4', 'Lead 2', 'Qualified 1', 'Customer 1']);
     expect(within(tabs).getByRole('tab', { name: /All/ })).toHaveAttribute('aria-selected', 'true');
   });
 

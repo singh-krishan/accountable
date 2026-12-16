@@ -13,15 +13,34 @@ import { contactColumns } from './columns';
 
 type Filter = 'all' | StatusId;
 
-export function StatusTabs({ contacts, value, onChange }: { contacts: Contact[]; value: Filter; onChange: (f: Filter) => void }) {
+export function StatusTabs({
+  contacts,
+  value,
+  onChange,
+}: {
+  contacts: Contact[];
+  value: Filter;
+  onChange: (f: Filter) => void;
+}) {
   const tabs: { id: Filter; label: string; count: number }[] = [
     { id: 'all', label: 'All', count: contacts.length },
-    ...STATUSES.map((s) => ({ id: s.id as Filter, label: s.label, count: contacts.filter((c) => c.status === s.id).length })),
+    ...STATUSES.map((s) => ({
+      id: s.id as Filter,
+      label: s.label,
+      count: contacts.filter((c) => c.status === s.id).length,
+    })),
   ];
   return (
     <div role="tablist" aria-label="Filter by status" className={styles.tabs}>
       {tabs.map((t) => (
-        <button key={t.id} type="button" role="tab" aria-selected={value === t.id} className={styles.tab} onClick={() => onChange(t.id)}>
+        <button
+          key={t.id}
+          type="button"
+          role="tab"
+          aria-selected={value === t.id}
+          className={styles.tab}
+          onClick={() => onChange(t.id)}
+        >
           {t.label} <span className={styles.tabCount}>{t.count}</span>
         </button>
       ))}
@@ -42,7 +61,11 @@ export function ContactsPage() {
       <PageHeader
         title="Contacts"
         sub="The people you deal with: leads, qualified contacts and customers"
-        actions={<Button variant="primary" onClick={() => setAdding(true)}><Plus size={16} aria-hidden="true" /> Add contact</Button>}
+        actions={
+          <Button variant="primary" onClick={() => setAdding(true)}>
+            <Plus size={16} aria-hidden="true" /> Add contact
+          </Button>
+        }
       />
       <Loaded query={query} label="contacts">
         {(contacts) => (
@@ -59,12 +82,25 @@ export function ContactsPage() {
               addLabel="Add contact"
               toolbar={<StatusTabs contacts={contacts} value={filter} onChange={setFilter} />}
               initialSort={[{ id: 'name', desc: false }]}
-              emptyText={filter === 'all' ? undefined : `No ${filter === 'lead' ? 'leads' : filter === 'qualified' ? 'qualified contacts' : 'customers'} yet.`}
+              emptyText={
+                filter === 'all'
+                  ? undefined
+                  : `No ${filter === 'lead' ? 'leads' : filter === 'qualified' ? 'qualified contacts' : 'customers'} yet.`
+              }
             />
           </Panel>
         )}
       </Loaded>
-      <ContactForm open={adding || !!editing} contact={editing} onOpenChange={(open) => { if (!open) { setAdding(false); setEditing(null); } }} />
+      <ContactForm
+        open={adding || !!editing}
+        contact={editing}
+        onOpenChange={(open) => {
+          if (!open) {
+            setAdding(false);
+            setEditing(null);
+          }
+        }}
+      />
       <ConfirmDelete kind="contact" id={deleting} onClose={() => setDeleting(null)} />
     </>
   );

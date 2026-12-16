@@ -12,7 +12,11 @@ export function contactColumns({ showOrganization = true } = {}) {
   return [
     col.accessor('name', {
       header: 'Name',
-      cell: (c) => <Link className={styles.link} to={`/contacts/${c.row.original.id}`}>{c.getValue()}</Link>,
+      cell: (c) => (
+        <Link className={styles.link} to={`/contacts/${c.row.original.id}`}>
+          {c.getValue()}
+        </Link>
+      ),
     }),
     ...(showOrganization
       ? [
@@ -20,7 +24,13 @@ export function contactColumns({ showOrganization = true } = {}) {
             header: 'Organization',
             cell: (c) => {
               const id = c.row.original.organization_id;
-              return id ? <Link className={styles.subLink} to={`/organizations/${id}`}>{c.getValue()}</Link> : <span className="muted">No organization</span>;
+              return id ? (
+                <Link className={styles.subLink} to={`/organizations/${id}`}>
+                  {c.getValue()}
+                </Link>
+              ) : (
+                <span className="muted">No organization</span>
+              );
             },
           }),
         ]
@@ -28,7 +38,14 @@ export function contactColumns({ showOrganization = true } = {}) {
     col.accessor('job_title', { header: 'Job title', cell: (c) => c.getValue() ?? '' }),
     col.accessor('email', {
       header: 'Email',
-      cell: (c) => (c.getValue() ? <a className={styles.subLink} href={`mailto:${c.getValue()}`}>{c.getValue()}</a> : ''),
+      cell: (c) =>
+        c.getValue() ? (
+          <a className={styles.subLink} href={`mailto:${c.getValue()}`}>
+            {c.getValue()}
+          </a>
+        ) : (
+          ''
+        ),
     }),
     col.accessor('phone', { header: 'Phone', cell: (c) => <span className="mono">{c.getValue() ?? ''}</span> }),
     col.accessor((c) => STATUS_LABEL[c.status], {

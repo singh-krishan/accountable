@@ -29,7 +29,9 @@ export function OrganizationPage() {
 
   return (
     <>
-      <Link to="/organizations" className={styles.eyebrow}><ArrowLeft size={14} aria-hidden="true" /> Organizations</Link>
+      <Link to="/organizations" className={styles.eyebrow}>
+        <ArrowLeft size={14} aria-hidden="true" /> Organizations
+      </Link>
       <Loaded query={query} label="organization">
         {(org) => (
           <>
@@ -40,7 +42,14 @@ export function OrganizationPage() {
                   <Facts
                     items={[
                       { label: 'Industry', value: org.industry },
-                      { label: 'Website', value: org.website ? <a href={org.website} target="_blank" rel="noreferrer">{websiteLabel(org.website)}</a> : null },
+                      {
+                        label: 'Website',
+                        value: org.website ? (
+                          <a href={org.website} target="_blank" rel="noreferrer">
+                            {websiteLabel(org.website)}
+                          </a>
+                        ) : null,
+                      },
                       { label: 'Contacts', value: <span className="mono">{org.contact_count}</span> },
                       { label: 'Open deals', value: <span className="mono">{org.open_deal_count}</span> },
                       { label: 'Open value', value: <Money value={org.open_value} /> },
@@ -54,8 +63,12 @@ export function OrganizationPage() {
                   )}
                 </div>
                 <div className={styles.actions}>
-                  <Button onClick={() => setEditing(true)}><Pencil size={15} aria-hidden="true" /> Edit</Button>
-                  <Button variant="plain" onClick={() => setDeleting({ kind: 'organization', id: org.id })}><Trash2 size={15} aria-hidden="true" /> Delete</Button>
+                  <Button onClick={() => setEditing(true)}>
+                    <Pencil size={15} aria-hidden="true" /> Edit
+                  </Button>
+                  <Button variant="plain" onClick={() => setDeleting({ kind: 'organization', id: org.id })}>
+                    <Trash2 size={15} aria-hidden="true" /> Delete
+                  </Button>
                 </div>
               </div>
             </Panel>
@@ -63,7 +76,11 @@ export function OrganizationPage() {
               <Panel
                 title="Contacts"
                 sub={`${org.contacts.length} ${org.contacts.length === 1 ? 'person' : 'people'} at ${org.name}`}
-                actions={<Button size="small" onClick={() => setContactForm({ contact: null })}><Plus size={14} aria-hidden="true" /> Add contact</Button>}
+                actions={
+                  <Button size="small" onClick={() => setContactForm({ contact: null })}>
+                    <Plus size={14} aria-hidden="true" /> Add contact
+                  </Button>
+                }
               >
                 <DataTable
                   data={org.contacts}
@@ -80,7 +97,11 @@ export function OrganizationPage() {
               <Panel
                 title="Deals"
                 sub={`${org.deals.length} ${org.deals.length === 1 ? 'deal' : 'deals'} with ${org.name}`}
-                actions={<Button size="small" onClick={() => setDealForm({ deal: null })}><Plus size={14} aria-hidden="true" /> Add deal</Button>}
+                actions={
+                  <Button size="small" onClick={() => setDealForm({ deal: null })}>
+                    <Plus size={14} aria-hidden="true" /> Add deal
+                  </Button>
+                }
               >
                 <DataTable
                   data={org.deals}
@@ -96,8 +117,18 @@ export function OrganizationPage() {
               </Panel>
             </div>
             <OrganizationForm open={editing} organization={org} onOpenChange={setEditing} />
-            <ContactForm open={!!contactForm} contact={contactForm?.contact} organizationId={org.id} onOpenChange={(open) => !open && setContactForm(null)} />
-            <DealForm open={!!dealForm} deal={dealForm?.deal} organizationId={org.id} onOpenChange={(open) => !open && setDealForm(null)} />
+            <ContactForm
+              open={!!contactForm}
+              contact={contactForm?.contact}
+              organizationId={org.id}
+              onOpenChange={(open) => !open && setContactForm(null)}
+            />
+            <DealForm
+              open={!!dealForm}
+              deal={dealForm?.deal}
+              organizationId={org.id}
+              onOpenChange={(open) => !open && setDealForm(null)}
+            />
           </>
         )}
       </Loaded>

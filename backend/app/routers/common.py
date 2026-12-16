@@ -1,6 +1,6 @@
 """Helpers shared by the routers."""
 
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 
 from fastapi import Request
@@ -10,7 +10,7 @@ from backend.app.errors import NotFound
 
 
 @contextmanager
-def transaction(request: Request) -> Iterator[Connection]:
+def transaction(request: Request) -> Generator[Connection]:
     """One transaction per request, committed before the response is sent."""
     with request.app.state.engine.begin() as conn:
         yield conn
