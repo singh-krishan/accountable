@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-This plan builds what `docs/intent.md` asks for, as designed in `docs/spec.md`. Requirement IDs (T-1, D-3 and so on) and success criteria (SC 1–8) refer to those documents. No code has been written yet.
+This plan builds what `intent.md` (in this folder) asks for, as designed in `docs/spec.md`. Requirement IDs (T-1, D-3 and so on) and success criteria (SC 1–8) refer to those documents. No code has been written yet.
 
 ## 1. Files that change
 
@@ -65,7 +65,7 @@ Everything under `backend/`, `frontend/` and `e2e/` is new. The repo has no appl
 | File | Change |
 |---|---|
 | `docs/STATUS.md` | How to install and run, updated at the end of each phase. |
-| `docs/spec.md`, `docs/intent.md` | Phase 0 decisions are already recorded. Change them again only if a later decision changes. |
+| `docs/spec.md`, `intent.md` | Phase 0 decisions are already recorded. Change them again only if a later decision changes. |
 
 ## 2. Order of work
 
@@ -74,7 +74,7 @@ Each phase ends with `npm test` passing, a line in `docs/STATUS.md`, and a commi
 ### Phase 0: Decisions (no code)
 - Mockup direction: **decided, A** (2026-12-09), recorded in spec section 3.6.
 - Won and Lost columns: **decided, show the latest 4 with "Show all N"** (2026-12-09), recorded as P-6.
-- Sample data: **decided, 25 deals** (2026-12-09): 8 open, 13 won, 4 lost. Recorded in `docs/intent.md` and spec section 3.7.
+- Sample data: **decided, 25 deals** (2026-12-09): 8 open, 13 won, 4 lost. Recorded in `intent.md` and spec section 3.7.
 
 **Done when:** the spec has no open choices left.
 

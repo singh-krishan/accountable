@@ -1,4 +1,4 @@
-The MVP is built (plan phases 0–9). Every test in `docs/plan.md` section 4 has been written and passes. Nothing is committed yet.
+The MVP is built (plan phases 0–9). Every test in `docs/changes/mvp/plan.md` section 4 has been written and passes. Nothing is committed yet.
 
 ## Run it
 
@@ -87,3 +87,4 @@ I checked every section against the spec, mockup A and the brand. I also looked 
   - The end-to-end tests now fail if they can't reset the data before a test.
   - `docs/plan.md` and `docs/spec.md` now record what changed during the build: the test ports, the reset endpoint, how `npm test` runs, and the extra figures in the dashboard's tile notes.
   - `npm test`: 102 backend, 54 frontend unit and 33 end-to-end tests pass.
+- 2026-12-16: Docs reorganized for future changes. `docs/intent.md` and `docs/plan.md` moved to `docs/changes/mvp/`. `docs/spec.md` rewritten to describe the whole product as it stands, with the problem statement, users and constraints brought in from the intent, and the build-time facts (tokens, board layout, test setup) folded in. Concern numbers, requirement IDs and section numbers are unchanged because code and tests cite them; the MVP build order was dropped (it's in the MVP plan). `AGENTS.md` now says to read the spec first and only the current change's folder. `docs/REVIEW.md` flags code the spec doesn't describe. No code changed.

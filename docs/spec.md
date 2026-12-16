@@ -1,10 +1,28 @@
-# Spec: the Accountable MVP
+# Spec: Accountable
 
-This spec turns `docs/intent.md` into requirements and a design. Where the intent leaves a choice open, the spec makes the choice and says so. The look follows the `brand` skill (`.claude/skills/brand/SKILL.md`).
+This spec describes Accountable as it stands today: what it does, how it's built and how it looks. It's the authority on the product. A change brings its own intent and plan in `docs/changes/<branch name>/`, and updates this spec in the same change so that it still describes the whole product once the change merges. The look follows the `brand` skill (`.claude/skills/brand/SKILL.md`), which takes priority over any general design guidance.
+
+## The problem
+
+A small business keeps track of its customers and sales in spreadsheets, inboxes and people's heads. Nobody can see at a glance which companies we deal with, who our contacts are, what's in the sales pipeline, what happened last with a customer or what needs doing next.
+
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it's a complete sales CRM for one person, running on their own computer: a private Salesforce that does the everyday CRM essentials really well. It should feel sharp, modern and professional, and be a pleasure to use.
+
+## Who uses it
+
+- One salesperson, using Accountable on their own computer every day. The rest of the sales team may join later.
+- No other systems are involved.
+
+## Constraints
+
+- The technology in `docs/TECH_STACK.md`.
+- It runs locally with one documented command that works on Mac, Linux and Windows, and needs no internet connection to use.
+- Every change is kept: it's still there after a browser refresh, and every time the app starts it shows every change made before.
+- One documented command resets the data to the sample data, to start again from scratch.
 
 ## Concerns
 
-These are the places where the intent is unclear, the constraints pull against each other, or there's a risk. Each one has the decision this spec makes. Change any you disagree with before building starts.
+These are the places where the product's needs were unclear, pulled against each other, or carried a risk, with the decision taken on each. The numbers are stable, because code and tests refer to them ("spec concern 5").
 
 1. **Six stages, five brand colors.** The brand has five accent colors, but the pipeline has six stages, and Raspberry also marks late deals and overdue follow-ups. **Decision:**
    - New is Cerulean, Qualified is Marigold, Proposal is Coral, and Negotiation is Midnight.
@@ -13,7 +31,7 @@ These are the places where the intent is unclear, the constraints pull against e
 2. **Fonts and working offline.** The brand fonts come from Google Fonts, but the app has to work with no internet connection. **Decision:** the fonts are bundled with the app through the `@fontsource` npm packages, and nothing is loaded from a CDN.
 3. **Sea Green and Marigold are too light for text on white.** **Decision:** add darker text versions, Sea Green Ink `#047A5C` and Marigold Ink `#8A6100`. The bright colors are used only for fills, chart marks and badges with Midnight text. Check every text and background pair against WCAG AA contrast during the build.
 4. **Deleting a contact deletes their deals.** This was the decision, but deleting one person can remove large deals without warning. **Decision:** the confirmation names the deals, most valuable first and up to five, and gives their total value as well as the counts, for example: "This also deletes 2 deals worth $85,000 USD and 9 activities. The deals are Fleet tracking upgrade and Dock scheduling." Flag this again if it turns out to hurt in use.
-5. **A deal's main contact and organization.** The intent doesn't say whether the main contact must belong to the deal's organization. **Decision:**
+5. **A deal's main contact and organization.** Must the main contact belong to the deal's organization? **Decision:**
    - The contact picker only offers contacts of the deal's organization.
    - Changing the organization clears the main contact.
    - The main contact is optional.
@@ -35,17 +53,25 @@ These are the places where the intent is unclear, the constraints pull against e
     - Amounts appear as `$48,000 USD`.
     - Cards and charts can shorten them to `$48k`, but only where the panel or axis title says "USD".
     - Values are whole dollars, so there are no cents.
-14. **Fitting everything on the dashboard.** The intent asks for four visuals, two lists and headline figures, on a laptop screen at 1280 × 800 or wider. **Decision:** the headline figures and the two charts sit above the fold, and the funnel, follow-ups and recent activity sit below it.
+14. **Fitting everything on the dashboard.** The dashboard has four visuals, two lists and headline figures, on a laptop screen at 1280 × 800 or wider. **Decision:** the headline figures and the two charts sit above the fold, and the funnel, follow-ups and recent activity sit below it.
 
 ## 1. Scope
 
-The MVP is a single-user sales CRM that runs locally. It has five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. Behind them are four kinds of record: organization, contact, deal and activity. It ships with sample data, has one command to start it and one to reset it, and is light mode only, for laptops and desktops.
+Accountable is a single-user sales CRM that runs locally. It has five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. Behind them are four kinds of record:
 
-Out of scope, as the intent says:
-- sign-in or more than one user
+- **Organization**: a company we do business with. It has many contacts and many deals.
+- **Contact**: a person we deal with, with a status of lead, qualified or customer. A lead is a contact with the lead status, so there's no separate list of leads.
+- **Deal**: a potential sale with an organization, an optional main contact, a stage, a value in US dollars, a probability of close and a close date.
+- **Activity**: a note, call or email logged on a contact or deal, optionally with a follow-up date, plus the stage-change entries the app records by itself.
+
+It ships with sample data, has one command to start it and one to reset it, and is light mode only, for laptops and desktops.
+
+Not in the product today:
+- sign-in, user accounts, more than one user, or a record of who did what
+- access from anywhere but the computer it runs on
 - dark mode or a phone layout
 - AI features
-- integrations
+- email, calendar or phone integrations
 - other currencies
 - reports beyond the dashboard
 - tags or custom fields
@@ -54,9 +80,9 @@ Out of scope, as the intent says:
 
 ## 2. Requirements
 
-Requirement IDs are used in tests and in `docs/STATUS.md`. "SC n" points to the success criterion in the intent.
+Requirement IDs are used in code, tests and `docs/STATUS.md`. Keep them stable: give a new requirement a new ID rather than reusing an old one.
 
-### Shared behaviour of tables (SC 2)
+### Shared behaviour of tables
 
 - **T-1** Every list (organizations, contacts and deals) is a table with a search box. Search matches any visible text column, ignores case, and filters as you type.
 - **T-2** Clicking a column heading sorts by it. A second click reverses the order, and an arrow shows the column and direction. Sorting works on text, numbers, money, dates and stage order.
@@ -65,7 +91,7 @@ Requirement IDs are used in tests and in `docs/STATUS.md`. "SC n" points to the 
 - **T-5** Delete opens a confirmation. It names the record and lists how many linked records go with it (see R-DEL). Nothing is deleted until you confirm.
 - **T-6** An empty table, or a search with no matches, says so plainly and offers the Add button.
 
-### Forms and validation (SC 2)
+### Forms and validation
 
 - **F-1** The required fields are:
   - Organization: name.
@@ -76,19 +102,19 @@ Requirement IDs are used in tests and in `docs/STATUS.md`. "SC n" points to the 
 - **F-3** Email must look like an email if it's given. Website must look like a web address, and `https://` is added if it's missing. Value must be a whole number, 0 or more. Probability must be a whole number from 0 to 100.
 - **F-4** After a save the form closes, the list or page updates straight away, and a short confirmation appears, such as "Deal saved".
 
-### Organizations (SC 2, 3)
+### Organizations
 
 - **O-1** The table shows name, industry, website, number of contacts, number of open deals, and the value of those open deals.
 - **O-2** An organization's page shows its details and notes, a table of its contacts, and a table of its deals. You can add a contact or deal from there, with the organization already filled in.
 - **O-3** Organizations have no timeline.
 
-### Contacts (SC 2, 3)
+### Contacts
 
 - **C-1** The table shows name, organization, job title, email, phone and status. Above it are status filter tabs: All, Lead, Qualified and Customer, each with its count. The filter works together with search and sorting.
 - **C-2** A contact's page shows their details and organization, with a link to it, plus their deals and their timeline (see A-3). From the page you can log an activity.
 - **C-3** Status is shown as a badge.
 
-### Deals (SC 2, 3, 4)
+### Deals
 
 - **D-1** The table shows name, organization, main contact, stage (as a badge), value, probability, expected revenue and close date.
 - **D-2** A deal is *late* when it's in an open stage (New, Qualified, Proposal or Negotiation) and its close date is before today. Late deals show a Raspberry "Late" marker by the close date in the table and on the pipeline card.
@@ -100,7 +126,7 @@ Requirement IDs are used in tests and in `docs/STATUS.md`. "SC n" points to the 
 - **D-5** A new deal starts with its stage's probability. That probability can be changed in the form.
 - **D-6** A deal's page shows its details, organization, main contact, expected revenue and timeline, and you can log an activity from there.
 
-### Pipeline (SC 4)
+### Pipeline
 
 - **P-1** The board has one column per stage, in stage order. A card shows the deal name, organization, value, close date, main contact's initials and the late marker.
 - **P-6** The Won and Lost columns show their latest 4 deals, by close date, in their board order, with a "Show all N" link that expands the column in place. Their count, total value and expected revenue always cover every deal in the column, not only the ones shown. A card dropped into Won or Lost goes to the top, so it's among the ones shown.
@@ -109,7 +135,7 @@ Requirement IDs are used in tests and in `docs/STATUS.md`. "SC n" points to the 
 - **P-4** The board header shows the total value and expected revenue of all open deals. Each column header shows its deal count, total value and expected revenue. All of these change the moment a card moves.
 - **P-5** Each column has an "Add deal" button. It opens the deal form with that stage set, and the new deal goes at the top of the column.
 
-### Activities and timelines (SC 5)
+### Activities and timelines
 
 - **A-1** You can log an activity from a contact or deal page. It has:
   - a type (Note, Call or Email)
@@ -121,7 +147,7 @@ Requirement IDs are used in tests and in `docs/STATUS.md`. "SC n" points to the 
 - **A-4** Stage-change entries show in timelines and in recent activity. They can't be edited or deleted.
 - **A-5** A follow-up is *overdue* when its date is before today and it isn't done. It's *upcoming* when its date is today or later and it isn't done.
 
-### Dashboard (SC 1, 5, 6, 7)
+### Dashboard
 
 The dashboard is the landing page at `/`.
 
@@ -138,7 +164,7 @@ The dashboard is the landing page at `/`.
 - **DB-6** Recent activity: the latest 10 activities and stage changes, each linking to its record.
 - **DB-7** Every figure is worked out from the database each time, so a change shows the next time the dashboard loads. This includes a deal marked Won, a new follow-up and a follow-up ticked done.
 
-### Deleting (SC 2)
+### Deleting
 
 - **R-DEL-1** What each deletion takes with it:
   - Deleting an organization deletes its contacts, its deals, and the activities of both.
@@ -147,13 +173,13 @@ The dashboard is the landing page at `/`.
 - **R-DEL-2** The confirmation shows exact counts, which come from the backend. Example: "Delete Northwind Traders? This also deletes 3 contacts, 4 deals worth $210,000 USD, and 17 activities. This can't be undone."
 - **R-DEL-3** A deletion happens in a single transaction, so it either completes fully or changes nothing.
 
-### Running, data and resetting (SC 1, 2)
+### Running, data and resetting
 
 - **RUN-1** `npm run dev` starts the backend and frontend and prints the address, `http://localhost:5173`. It works on Mac, Linux and Windows.
 - **RUN-2** Data is kept in a SQLite file at `data/accountable.db`, which is ignored by git. If the file doesn't exist, it's created and filled with the sample data.
 - **RUN-3** `npm run seed` empties the database and loads fresh sample data.
 - **RUN-4** Every change is saved before the app confirms it, so it's still there after a refresh or a restart.
-- **RUN-5** The browser console shows no errors or warnings in normal use (SC 8).
+- **RUN-5** The browser console shows no errors or warnings in normal use.
 
 ## 3. Design
 
@@ -299,7 +325,7 @@ Routes are `/`, `/organizations`, `/organizations/:id`, `/contacts`, `/contacts/
 
 ### 3.6 Visual design
 
-The chosen direction is mockup A (`docs/mockups/a-dashboard.png` and `a-pipeline.png`). Build the screens to match it.
+The screens follow mockup A (`docs/mockups/a-dashboard.png` and `a-pipeline.png`), except where this spec says otherwise: for example, the board has no search box.
 
 All of this follows the brand skill.
 
@@ -310,17 +336,21 @@ All of this follows the brand skill.
 | `--bg` | `#F0F4F5` | page background |
 | `--panel` | `#FFFFFF` | panels, cards, tables, dialogs |
 | `--ink` | `#073B4C` Midnight | text, headings, the Negotiation stage |
-| `--ink-muted` | Midnight at 65% | secondary text, axis labels |
+| `--ink-muted` | Midnight at 72% | secondary text, axis labels (4.9:1 or better) |
 | `--line` | Midnight at 8% | table row separators and chart gridlines only (no panel outlines) |
 | `--primary` | `#06D6A0` Sea Green | primary buttons with Midnight text, Won, the revenue line |
 | `--primary-ink` | `#047A5C` | Sea Green text on white: links, positive figures |
 | `--secondary` | `#FFC145` Marigold | Qualified, the second chart series |
 | `--secondary-ink` | `#8A6100` | Marigold text on white |
 | `--tertiary` | `#F78C6B` Coral | Proposal |
-| `--info` | `#118AB2` Cerulean | New, upcoming follow-ups, info messages; white text |
-| `--alert` | `#EF476F` Raspberry | late, overdue, delete buttons; white text |
+| `--info` | `#118AB2` Cerulean | New, upcoming follow-ups, info messages: dots, bars and chart marks |
+| `--info-ink` | `#0E7396` | Cerulean as text, and fills behind white text such as the "New" badge |
+| `--alert` | `#EF476F` Raspberry | late, overdue and delete: dots and marks |
+| `--alert-ink` | `#C42650` | Raspberry as text |
+| `--alert-strong` | `#D63A60` | fills behind white text: Late and Overdue badges, the delete button |
 | `--muted` | `#CDD8DB` Sea Mist | Lost, disabled states |
-| `--sidebar` | `#073B4C` | sidebar background, with Sea Mist text |
+| `--sidebar` | `#073B4C` | sidebar background |
+| `--sidebar-ink` | `#CDD8DB` | sidebar text |
 
 - **Shape and depth.** Panels have a 16px radius and buttons and inputs a 10px radius. Panels have no outline. They sit apart from the background by color, with a very soft shadow: `0 1px 2px rgb(7 59 76 / 0.04), 0 8px 24px rgb(7 59 76 / 0.06)`. There are no borders on one edge and no line across the top of the page. A gradient is used in one place only, a light Sea Green fill under the revenue line.
 - **Type.**
@@ -344,7 +374,7 @@ All of this follows the brand skill.
 - **Lists (organizations, contacts, deals).** One white panel holds a toolbar with search on the left and the contact status tabs, then the table. Rows are 48px tall with hover shading. Row actions are a pencil and a bin icon at the right end, each with a tooltip.
 - **Record pages.** A header panel holds the name, key facts as label and value pairs, and Edit and Delete buttons. Below it is a two-column layout: linked records on the left and the timeline on the right, with the "Log activity" form at the top of the timeline. Timeline entries carry a type icon (note, call, email or stage change), the description, a relative time with the exact time on hover, and the follow-up date and tick box if there is one. A stage-change entry shows the two stage badges with an arrow between them.
 - **Pipeline.**
-  - The board scrolls sideways if needed. The six columns are 280px wide, on a slightly darker strip of background.
+  - The six columns share the width equally (at least 160px each, so all six fit at 1440px), and the board scrolls sideways if the window is too narrow.
   - Each column header has a stage color dot, the stage name, the count, and the total and expected revenue in mono. The board header shows the totals for all open deals.
   - Cards are white with a 12px radius and a 4px stage color dot. While dragging, a card lifts with a stronger shadow, and a placeholder shows where it will land.
   - Won and Lost columns sit after a gap, with their cards at reduced emphasis, because they're closed. They show their latest 4 deals and a "Show all N" link (P-6).
@@ -364,7 +394,7 @@ The seed always produces the same records, with no randomness, so the tests can 
 
 ### 3.8 Testing
 
-`npm test` runs all three suites in order and fails if any of them fails.
+`npm test` runs all three suites, even if one fails, prints a summary, and exits non-zero if any test failed. A test marked `.only` fails the run.
 
 - **Backend (pytest):**
   - stage rules (probability, close date and stage-change entry)
@@ -376,7 +406,7 @@ The seed always produces the same records, with no randomness, so the tests can 
   - timeline make-up and order
   - late and overdue against a fixed "today"
 - **Frontend (Vitest):** money and date formatting, stage helpers, the required-field messages on forms, the table's sort and search, and the confirmation text.
-- **End to end (Playwright with the installed Chrome):** it starts both servers on their own ports against a temporary database seeded fresh. One test per success criterion:
+- **End to end (Playwright with the installed Chrome):** it starts both servers on their own ports (API 8765, web 5799) against a temporary database, and resets the sample data before each test through `POST /api/test/reset`. Every test fails if the console shows an error. The tests cover:
   - add, search, sort, edit and delete for each list, with a reload in between
   - the status filter
   - dragging a card across columns and within one, then reloading
@@ -385,21 +415,4 @@ The seed always produces the same records, with no randomness, so the tests can 
   - marking a deal Won and seeing the dashboard change
   - a cascade delete confirmation showing the right counts
   - a check that the console has no errors on every page
-- **By eye:** before the MVP is called done, someone goes through every screen and action in Chrome, checks each screen against this spec and the brand, and records the result in `docs/STATUS.md` (SC 8).
-
-### 3.9 Build order
-
-1. Scaffold:
-   - the root `package.json` scripts
-   - the `frontend/` workspace
-   - `pyproject.toml` and `uv.lock`
-   - FastAPI's health route
-   - Vite's proxy
-   - the brand tokens and fonts
-   - the app shell with the sidebar
-2. The data model, service rules, seed and API, with their pytest tests.
-3. Organizations, contacts and deals: tables, forms, record pages and delete confirmations.
-4. Activities and timelines.
-5. The Pipeline board.
-6. The Dashboard.
-7. Playwright tests, the by-eye walkthrough, polish, and `docs/STATUS.md` with the run instructions.
+- **By eye:** before a change that touches the screens is called done, someone uses the affected screens and actions in Chrome, checks each one against this spec and the brand with the console open, and records the result in `docs/STATUS.md`. Passing tests are necessary, but they aren't enough.
