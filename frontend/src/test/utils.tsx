@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 
 export function renderWithProviders(ui: ReactElement, { route = '/' }: { route?: string } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
@@ -11,6 +11,22 @@ export function renderWithProviders(ui: ReactElement, { route = '/' }: { route?:
     </QueryClientProvider>
   );
   return { client, ...render(ui, { wrapper }) };
+}
+
+/** Shows where the app went, so a test can check a page navigated away. */
+function Location() {
+  return <p data-testid="location">{useLocation().pathname}</p>;
+}
+
+/** Render a page at a route with parameters, such as `/deals/:id`; any other path shows the location. */
+export function renderAt(ui: ReactElement, { path, route }: { path: string; route: string }) {
+  return renderWithProviders(
+    <Routes>
+      <Route path={path} element={ui} />
+      <Route path="*" element={<Location />} />
+    </Routes>,
+    { route },
+  );
 }
 
 /** Replace fetch with canned JSON responses, keyed by "METHOD /api/path". */

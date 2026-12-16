@@ -25,12 +25,12 @@ export function ConfirmDelete({
   onDeleted?: () => void;
 }) {
   const impact = useDeleteImpact(kind, id);
-  const remove = useDeleteRecord(kind);
+  const remove = useDeleteRecord();
 
   const confirm = () => {
     if (id === null || !impact.data) return;
     onDeleted?.();
-    remove.mutate(id);
+    remove.mutate({ kind, id });
     onClose();
   };
 

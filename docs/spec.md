@@ -378,7 +378,7 @@ All of this follows the brand skill.
   - Each column header has a stage color dot, the stage name, the count, and the total and expected revenue in mono. The board header shows the totals for all open deals.
   - Cards are white with a 12px radius and a 4px stage color dot. While dragging, a card lifts with a stronger shadow, and a placeholder shows where it will land.
   - Won and Lost columns sit after a gap, with their cards at reduced emphasis, because they're closed. They show their latest 4 deals and a "Show all N" link (P-6).
-- **Dialogs.** Forms open in a centred dialog 520px wide, and delete confirmations in a smaller one with a Raspberry "Delete" button and a plain "Cancel". Escape closes a dialog, and focus is trapped and then returned.
+- **Dialogs.** Forms open in a centred dialog 520px wide, and delete confirmations in a smaller one with a Raspberry "Delete" button and a plain "Cancel". Escape closes a dialog, and focus is trapped and then returned. A form dialog opens with focus on its first field, such as Name. Its form is mounted only while it's open, so each opening starts from the record's current values.
 
 **Accessibility.** Every action works from the keyboard, including dragging cards (dnd-kit's keyboard sensor). Focus rings are visible: a 2px Cerulean outline. Colors pass AA contrast. Stage and status are never shown by color alone, because the badges carry text.
 
@@ -394,7 +394,15 @@ The seed always produces the same records, with no randomness, so the tests can 
 
 ### 3.8 Testing
 
-`npm test` runs all three suites, even if one fails, prints a summary, and exits non-zero if any test failed. A test marked `.only` fails the run.
+`npm test` runs all three suites, even if one fails, prints a summary, and exits non-zero if any test failed. A test marked `.only` fails the run. The backend and frontend unit tests each fail if their coverage falls below 80% (lines, statements, functions and branches on the frontend; lines and branches on the backend).
+
+`npm run check` runs `npm test` together with the static checks, in `scripts/check.mjs`, and `npm run check:quick` runs them with the unit tests in place of the end-to-end tests:
+
+- **Formatting:** Prettier for the frontend, end-to-end tests and scripts (single quotes, 120 columns, in `.prettierrc.json`), and `ruff format` for the backend (120 columns). `npm run format` fixes both.
+- **Lint:** ESLint (`eslint.config.mjs`) with the recommended JavaScript, TypeScript, React Hooks and jsx-a11y rules, and `ruff check` with its default rules plus C901.
+- **Complexity:** at most 15 per function, through ESLint's `complexity` rule and ruff's C901.
+- **Types:** `tsc` for the frontend and `ty` for the backend.
+- **Secrets:** gitleaks over the working folder and the git history, with its default rules (`.gitleaks.toml`). Only the git-ignored `.env` is allowed to hold secrets.
 
 - **Backend (pytest):**
   - stage rules (probability, close date and stage-change entry)

@@ -155,11 +155,16 @@ export const useDeleteImpact = (kind: RecordKind, id: number | null) =>
     gcTime: 0,
   });
 
-export function useDeleteRecord(kind: RecordKind) {
+/**
+ * Delete a record. The kind travels with the id, so a dialog that resets its kind as it
+ * closes can't change which kind of record the delete goes to.
+ */
+export function useDeleteRecord() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => api<DeleteImpact>(`/${PATHS[kind]}/${id}`, { method: 'DELETE' }),
-    onSuccess: (result, id) => {
+    mutationFn: ({ kind, id }: { kind: RecordKind; id: number }) =>
+      api<DeleteImpact>(`/${PATHS[kind]}/${id}`, { method: 'DELETE' }),
+    onSuccess: (result, { kind, id }) => {
       // The record is gone: drop its own queries rather than refetch them into a 404.
       client.removeQueries({ queryKey: [PATHS[kind], id] });
       toast.success(`${result.name} deleted`);

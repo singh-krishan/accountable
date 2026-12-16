@@ -9,7 +9,10 @@ npm install        # once
 npm run dev        # backend on :8000, web page on http://localhost:5173
 npm run seed       # put the sample data back (deletes your changes)
 npm test           # backend, frontend and end-to-end tests
+npm run check      # every check: formatting, lint, types, secrets and all tests
 ```
+
+- `npm run check` also needs [gitleaks](https://github.com/gitleaks/gitleaks) installed (on a Mac, `brew install gitleaks`). Everything else it uses comes with `npm install` and `uv sync`.
 
 - `npm run dev` checks Node, uv and both ports first. If anything is missing or a port is busy, it says so in plain words.
 - The data lives in `data/accountable.db`, which git ignores. A new database is seeded with the sample data, but an existing one is never reseeded unless you run `npm run seed`.
@@ -89,3 +92,10 @@ I checked every section against the spec, mockup A and the brand. I also looked 
   - `npm test`: 102 backend, 54 frontend unit and 33 end-to-end tests pass.
 - 2026-12-16: Docs reorganized for future changes. `docs/intent.md` and `docs/plan.md` moved to `docs/changes/mvp/`. `docs/spec.md` rewritten to describe the whole product as it stands, with the problem statement, users and constraints brought in from the intent, and the build-time facts (tokens, board layout, test setup) folded in. Concern numbers, requirement IDs and section numbers are unchanged because code and tests cite them; the MVP build order was dropped (it's in the MVP plan). `AGENTS.md` now says to read the spec first and only the current change's folder. `docs/REVIEW.md` flags code the spec doesn't describe. No code changed.
 - 2026-12-16: `AGENTS.md` points to `docs/STANDARDS.md`, the coding standards, and `docs/REVIEW.md` has a pass that checks every change against them.
+- 2026-12-16: Quality checks added. `npm run check` runs Prettier, ESLint (TypeScript, React Hooks, jsx-a11y), `ruff format` and `ruff check`, a complexity limit of 15 per function, `tsc`, `ty`, gitleaks and `npm test` with 80% unit coverage; `npm run check:quick` leaves out the end-to-end tests and `npm run format` fixes formatting. What the checks found was fixed without weakening a rule:
+  - **A bug the new unit tests found:** deleting a deal or contact from a contact's or organization's page sent the delete to the wrong kind of record (for example `DELETE /api/contacts/7` for deal 7), because the confirmation dialog reset its kind as it closed while the delete was still starting. The kind now travels with the id in the delete itself.
+  - Form dialogs mount their form only while open, so they no longer reset themselves in an effect (and five `eslint-disable` comments went), and focus moves to the first field without `autoFocus`. The pipeline adjusts its drag state while rendering, and reads its columns through a ref set in a layout effect.
+  - Backend: inserts return their id with `RETURNING`, FastAPI bodies use `Annotated`, and ty's type errors are fixed. ruff formatted 16 files and Prettier 60.
+  - Frontend unit coverage went from 49% to 94% of lines (87% of branches) with tests for every page, the dashboard charts, the activity forms, keyboard moves on the board and `App`. Backend coverage is 96%.
+  - Left as it is: ESLint warns (`react-hooks/incompatible-library`) that the React Compiler would skip `DataTable` because of TanStack Table. The app doesn't use the React Compiler, and the warning doesn't fail the check.
+
